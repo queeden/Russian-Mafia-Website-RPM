@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPM | Похоронное бюро «Heaven» — 3D GUI</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение премиальных шрифтов Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================
+           СИСТЕМА ТЕМ И ОБЪЕМНЫХ МАТЕРИАЛОВ (СВЕТЛЫЙ / ТЕМНЫЙ МОТИВ)
+           ========================================================= */
+        :root, [data-theme="light"] {
+            /* Светлый мотив: светло-серый, серый и белые акценты */
+            --bg-base: #cfd5dd;
+            --bg-gradient-1: #e4e8ee;
+            --bg-gradient-2: #bcc4cf;
+            --grid-line: rgba(34, 40, 49, 0.055);
+            
+            --gui-shell: linear-gradient(145deg, #e1e5eb 0%, #cdd3dc 100%);
+            --gui-header: linear-gradient(180deg, #eef1f5 0%, #d8dde5 100%);
+            --surface-1: linear-gradient(145deg, #e7ebf0 0%, #d4dae3 100%);
+            --surface-2: linear-gradient(145deg, #f3f5f8 0%, #dfe4ec 100%);
+            --surface-inset: #c7ced8;
+            --surface-glass: rgba(235, 239, 245, 0.88);
+            
+            --text-primary: #1a1d24;
+            --text-secondary: #434a56;
+            --text-muted: #687180;
+            
+            --white-detail: #ffffff;
+            --white-border: rgba(255, 255, 255, 0.85);
+            --dark-border: rgba(26, 29, 36, 0.14);
+            --accent-solid: #232730;
+            --accent-text: #ffffff;
+
+            /* Многослойные реалистичные 3D тени и внутренние фаски */
+            --shadow-gui: 
+                0 35px 80px -15px rgba(22, 26, 33, 0.32),
+                0 15px 30px -10px rgba(22, 26, 33, 0.18),
+                inset 0 2px 2px rgba(255, 255, 255, 0.95),
+                inset 0 -3px 6px rgba(22, 26, 33, 0.14);
+
+            --shadow-card: 
+                0 16px 32px -10px rgba(22, 26, 33, 0.2),
+                0 4px 10px -2px rgba(22, 26, 33, 0.1),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+                inset 0 -2px 4px rgba(22, 26, 33, 0.1);
+
+            --shadow-card-hover: 
+                0 26px 48px -12px rgba(22, 26, 33, 0.28),
+                0 8px 18px -4px rgba(22, 26, 33, 0.15),
+                inset 0 2px 2px rgba(255, 255, 255, 1),
+                inset 0 -2px 5px rgba(22, 26, 33, 0.14);
+
+            --shadow-inset-well: 
+                inset 0 5px 12px rgba(22, 26, 33, 0.22),
+                inset 0 1px 3px rgba(22, 26, 33, 0.16),
+                0 1px 0 rgba(255, 255, 255, 0.85);
+
+            --shadow-btn: 
+                0 8px 18px -4px rgba(22, 26, 33, 0.24),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+                inset 0 -2px 3px rgba(22, 26, 33, 0.15);
+
+            --glare-color: rgba(255, 255, 255, 0.55);
+        }
+
+        [data-theme="dark"] {
+            /* Темный мотив: серый и темно-серый с четкими белыми деталями */
+            --bg-base: #16181d;
+            --bg-gradient-1: #23272f;
+            --bg-gradient-2: #111317;
+            --grid-line: rgba(255, 255, 255, 0.045);
+
+            --gui-shell: linear-gradient(145deg, #272b33 0%, #1c1f26 100%);
+            --gui-header: linear-gradient(180deg, #2e333d 0%, #21252c 100%);
+            --surface-1: linear-gradient(145deg, #2d323b 0%, #21252c 100%);
+            --surface-2: linear-gradient(145deg, #353b46 0%, #262a33 100%);
+            --surface-inset: #16191f;
+            --surface-glass: rgba(34, 38, 46, 0.9);
+
+            --text-primary: #f5f7fa;
+            --text-secondary: #c9d0dc;
+            --text-muted: #8e96a4;
+
+            --white-detail: #ffffff;
+            --white-border: rgba(255, 255, 255, 0.22);
+            --dark-border: rgba(255, 255, 255, 0.12);
+            --accent-solid: #f3f4f6;
+            --accent-text: #16181d;
+
+            /* Глубокие объемные тени + белые световые фаски на гранях */
+            --shadow-gui: 
+                0 40px 95px -15px rgba(0, 0, 0, 0.78),
+                0 15px 35px -10px rgba(0, 0, 0, 0.6),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.25),
+                inset 0 -3px 8px rgba(0, 0, 0, 0.65);
+
+            --shadow-card: 
+                0 18px 36px -10px rgba(0, 0, 0, 0.65),
+                0 6px 14px -3px rgba(0, 0, 0, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                inset 0 -2px 5px rgba(0, 0, 0, 0.55);
+
+            --shadow-card-hover: 
+                0 28px 54px -12px rgba(0, 0, 0, 0.8),
+                0 10px 22px -4px rgba(0, 0, 0, 0.55),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.38),
+                inset 0 -2px 6px rgba(0, 0, 0, 0.65);
+
+            --shadow-inset-well: 
+                inset 0 6px 16px rgba(0, 0, 0, 0.72),
+                inset 0 1px 3px rgba(0, 0, 0, 0.6),
+                0 1px 0 rgba(255, 255, 255, 0.16);
+
+            --shadow-btn: 
+                0 10px 22px -4px rgba(0, 0, 0, 0.65),
+                inset 0 1px 1px rgba(255, 255, 255, 0.28),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.55);
+
+            --glare-color: rgba(255, 255, 255, 0.16);
+        }
+
+        /* =========================================================
+           ГЛОБАЛЬНЫЕ ОБЪЕМНЫЕ СТИЛИ И ПЕРЕХОДЫ
+           ========================================================= */
+        * {
+            transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        color 0.35s ease,
+                        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at 20% 15%, var(--bg-gradient-1) 0%, transparent 55%),
+                radial-gradient(circle at 85% 85%, var(--bg-gradient-2) 0%, transparent 60%);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            perspective: 1600px;
+        }
+
+        /* Объемная архитектурная сетка с параллаксом */
+        .bg-3d-grid {
+            background-size: 56px 56px;
+            background-image: 
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            transform: translateZ(-50px);
+        }
+
+        /* Классы объемных поверхностей */
+        .gui-main-shell {
+            background: var(--gui-shell);
+            box-shadow: var(--shadow-gui);
+            border: 1px solid var(--white-border);
+            transform-style: preserve-3d;
+        }
+
+        .gui-header-bar {
+            background: var(--gui-header);
+            border-bottom: 1px solid var(--dark-border);
+            box-shadow: inset 0 1px 0 var(--white-border), 0 6px 16px -6px rgba(0,0,0,0.12);
+        }
+
+        .volumetric-card {
+            background: var(--surface-1);
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--white-border);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, background 0.45s ease;
+        }
+
+        .volumetric-card:hover {
+            box-shadow: var(--shadow-card-hover);
+        }
+
+        .volumetric-card-elevated {
+            background: var(--surface-2);
+            box-shadow: var(--shadow-card);
+            border: 1px solid var(--white-border);
+        }
+
+        /* Вдавленная 3D-рамка (ниша для фото, инпутов и экранов) */
+        .volumetric-well {
+            background: var(--surface-inset);
+            box-shadow: var(--shadow-inset-well);
+            border: 1px solid var(--dark-border);
+        }
+
+        /* Объемная тактильная кнопка */
+        .volumetric-btn {
+            background: var(--surface-2);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-btn);
+            border: 1px solid var(--white-border);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.3s ease;
+        }
+
+        .volumetric-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .volumetric-btn:active {
+            transform: translateY(1px) scale(0.98);
+            box-shadow: var(--shadow-inset-well);
+        }
+
+        .volumetric-btn-primary {
+            background: var(--accent-solid);
+            color: var(--accent-text);
+            box-shadow: var(--shadow-btn);
+            border: 1px solid var(--white-border);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+
+        .volumetric-btn-primary:hover {
+            transform: translateY(-2px);
+        }
+
+        .volumetric-btn-primary:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* Слой светового блика для 3D-наклона карточек */
+        .tilt-glare {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--glare-color) 0%, transparent 65%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 20;
+        }
+        .tilt-container:hover .tilt-glare {
+            opacity: 1;
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--surface-inset);
+            border-radius: 10px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 10px;
+            border: 1px solid var(--white-border);
+        }
+
+        /* =========================================================
+           ЛЕВЫЙ ВЕРХНИЙ УГОЛ: 3D ТРИ ПОЛОСКИ + ВЫЕЗЖАЮЩИЙ ПРЯМОУГОЛЬНИК
+           ========================================================= */
+        .nav-hover-zone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 60;
+            padding: 20px;
+            perspective: 1200px;
+        }
+
+        .burger-trigger {
+            width: 56px;
+            height: 56px;
+            background: var(--surface-2);
+            border: 1px solid var(--white-border);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: var(--shadow-btn);
+            transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 70;
+        }
+
+        .burger-line {
+            width: 24px;
+            height: 2.5px;
+            background-color: var(--text-primary);
+            border-radius: 3px;
+            box-shadow: 0 1px 1px rgba(255,255,255,0.2);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center;
+        }
+
+        .nav-hover-zone:hover .burger-trigger,
+        .nav-hover-zone.menu-open .burger-trigger {
+            background: var(--accent-solid);
+            transform: scale(1.06) rotateZ(2deg);
+        }
+
+        .nav-hover-zone:hover .burger-line,
+        .nav-hover-zone.menu-open .burger-line {
+            background-color: var(--accent-text);
+        }
+
+        .nav-hover-zone:hover .burger-line:nth-child(1),
+        .nav-hover-zone.menu-open .burger-line:nth-child(1) {
+            transform: translateY(8.5px) rotate(45deg);
+            width: 22px;
+        }
+
+        .nav-hover-zone:hover .burger-line:nth-child(2),
+        .nav-hover-zone.menu-open .burger-line:nth-child(2) {
+            opacity: 0;
+            transform: translateX(-12px) scaleX(0.3);
+        }
+
+        .nav-hover-zone:hover .burger-line:nth-child(3),
+        .nav-hover-zone.menu-open .burger-line:nth-child(3) {
+            transform: translateY(-8.5px) rotate(-45deg);
+            width: 22px;
+        }
+
+        /* Выезжающий объемный 3D-прямоугольник меню */
+        .nav-drawer {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            width: 325px;
+            background: var(--surface-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--white-border);
+            border-radius: 24px;
+            padding: 88px 18px 22px 18px;
+            box-shadow: var(--shadow-gui);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-45px) rotateY(-18deg) scale(0.94);
+            transform-origin: left center;
+            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 65;
+        }
+
+        .nav-hover-zone:hover .nav-drawer,
+        .nav-hover-zone.menu-open .nav-drawer {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0) rotateY(0deg) scale(1);
+        }
+
+        .nav-item {
+            opacity: 0;
+            transform: translateX(-20px) translateZ(10px);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .nav-hover-zone:hover .nav-item:nth-child(1),
+        .nav-hover-zone.menu-open .nav-item:nth-child(1) { opacity: 1; transform: translateX(0); transition-delay: 0.06s; }
+        .nav-hover-zone:hover .nav-item:nth-child(2),
+        .nav-hover-zone.menu-open .nav-item:nth-child(2) { opacity: 1; transform: translateX(0); transition-delay: 0.12s; }
+        .nav-hover-zone:hover .nav-item:nth-child(3),
+        .nav-hover-zone.menu-open .nav-item:nth-child(3) { opacity: 1; transform: translateX(0); transition-delay: 0.18s; }
+        .nav-hover-zone:hover .nav-item:nth-child(4),
+        .nav-hover-zone.menu-open .nav-item:nth-child(4) { opacity: 1; transform: translateX(0); transition-delay: 0.24s; }
+
+        .nav-btn {
+            border: 1px solid transparent;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .nav-btn:hover {
+            background: var(--surface-2);
+            border-color: var(--white-border);
+            box-shadow: var(--shadow-card);
+            transform: translateX(5px);
+        }
+        .nav-btn.active {
+            background: var(--surface-2);
+            border-color: var(--white-border);
+            box-shadow: var(--shadow-card);
+        }
+
+        /* =========================================================
+           ПРАВЫЙ ВЕРХНИЙ УГОЛ: ИНТЕРАКТИВНЫЙ 3D-ПЕРЕКЛЮЧАТЕЛЬ МОТИВА
+           (БЕЗ СЛОВ СВЕТЛЫЙ/ТЕМНЫЙ — ТОЛЬКО АНИМИРОВАННЫЕ ИКОНКИ)
+           ========================================================= */
+        .theme-switcher-dock {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 60;
+        }
+
+        .theme-capsule {
+            width: 108px;
+            height: 54px;
+            border-radius: 999px;
+            background: var(--surface-inset);
+            box-shadow: var(--shadow-inset-well), 0 10px 25px rgba(0,0,0,0.18);
+            border: 1px solid var(--white-border);
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+        }
+
+        .theme-capsule:hover {
+            transform: scale(1.05) translateY(-1px);
+        }
+
+        .theme-capsule:active {
+            transform: scale(0.96);
+        }
+
+        /* Объемный 3D-ползунок (сфера-шайба с фаской) */
+        .theme-orb {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--surface-2);
+            box-shadow: 
+                0 6px 14px rgba(0, 0, 0, 0.32),
+                inset 0 2px 2px rgba(255, 255, 255, 0.95),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--white-border);
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s ease;
+            z-index: 1;
+        }
+
+        [data-theme="dark"] .theme-orb {
+            transform: translateX(54px) rotate(180deg);
+            background: linear-gradient(145deg, #3c424e 0%, #232730 100%);
+            box-shadow: 
+                0 6px 16px rgba(0, 0, 0, 0.75),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.45),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Контейнеры иконок солнца и луны внутри капсулы */
+        .theme-icon-slot {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+        }
+
+        /* Анимация солнца */
+        .sun-svg {
+            color: #1a1d24;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.4s ease;
+        }
+        [data-theme="light"] .sun-svg {
+            transform: rotate(0deg) scale(1.1);
+            animation: sunPulse 4s infinite ease-in-out;
+        }
+        [data-theme="dark"] .sun-svg {
+            color: #8e96a4;
+            transform: rotate(-90deg) scale(0.82);
+            opacity: 0.6;
+        }
+
+        /* Анимация луны со звездами */
+        .moon-svg {
+            color: #687180;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.4s ease;
+        }
+        [data-theme="light"] .moon-svg {
+            transform: rotate(45deg) scale(0.82);
+            opacity: 0.65;
+        }
+        [data-theme="dark"] .moon-svg {
+            color: #ffffff;
+            transform: rotate(0deg) scale(1.12);
+            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+            animation: moonFloat 3.5s infinite ease-in-out;
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { transform: rotate(0deg) scale(1.08); }
+            50% { transform: rotate(18deg) scale(1.16); }
+        }
+
+        @keyframes moonFloat {
+            0%, 100% { transform: rotate(0deg) scale(1.1); }
+            50% { transform: rotate(-10deg) scale(1.18); }
+        }
+
+        /* =========================================================
+           3D-АНИМАЦИЯ ПЕРЕКЛЮЧЕНИЯ ЭКРАНОВ GUI И КАСКАДНЫХ КАРТОЧЕК
+           ========================================================= */
+        .gui-view {
+            display: none;
+            transform-style: preserve-3d;
+        }
+        .gui-view.active {
+            display: block;
+            animation: gui3DEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes gui3DEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(24px) rotateX(-6deg) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotateX(0deg) scale(1);
+            }
+        }
+
+        /* Каскадное появление внутренних блоков */
+        .gui-view.active .stagger-1 { animation: cardPop 0.5s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .gui-view.active .stagger-2 { animation: cardPop 0.5s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .gui-view.active .stagger-3 { animation: cardPop 0.5s 0.19s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .gui-view.active .stagger-4 { animation: cardPop 0.5s 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+        @keyframes cardPop {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Анимация перелистывания слайда */
+        .slide-anim {
+            animation: slideFlip 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes slideFlip {
+            0% { opacity: 0.2; transform: scale(0.96) rotateY(8deg); }
+            100% { opacity: 1; transform: scale(1) rotateY(0deg); }
+        }
+
+        /* Паспортный штамп */
+        .passport-stamp {
+            border: 2px solid var(--text-muted);
+            color: var(--text-primary);
+            transform: rotate(-11deg);
+            font-family: 'Courier New', Courier, monospace;
+            letter-spacing: 0.08em;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Плавающие фоновые световые сферы для глубины */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            pointer-events: none;
+            z-index: 0;
+            transition: transform 0.2s ease-out, background 0.5s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-3d-grid flex flex-col items-center justify-center p-3 sm:p-6 md:p-10 relative selection:bg-gray-700 selection:text-white">
+
+    <!-- Объемные фоновые световые пятна (реагируют на движение мыши) -->
+    <div id="orb1" class="ambient-orb w-[420px] h-[420px] -top-24 -left-24 opacity-45" style="background: var(--white-detail);"></div>
+    <div id="orb2" class="ambient-orb w-[480px] h-[480px] -bottom-32 -right-24 opacity-30" style="background: var(--text-muted);"></div>
+
+    <!-- Фоновый 3D-водяной знак бюро -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center opacity-[0.045]">
+        <svg class="w-[780px] h-[780px]" style="color: var(--text-primary);" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1">
+            <circle cx="100" cy="100" r="92"/>
+            <circle cx="100" cy="100" r="80" stroke-dasharray="5 5"/>
+            <path d="M100 18 L100 182 M42 74 L158 74"/>
+            <polygon points="100,28 162,100 100,172 38,100"/>
+        </svg>
+    </div>
+
+    <!-- =========================================================
+         ЛЕВЫЙ ВЕРХНИЙ УГОЛ: ОБЪЕМНЫЕ ТРИ ПОЛОСКИ + ВЫЕЗЖАЮЩЕЕ МЕНЮ
+         ========================================================= -->
+    <div id="navZone" class="nav-hover-zone" onmouseleave="closeMenuMobile()">
+        <button id="burgerBtn" onclick="toggleMenuClick()" aria-label="Меню навигации" class="burger-trigger">
+            <span class="burger-line"></span>
+            <span class="burger-line"></span>
+            <span class="burger-line"></span>
+        </button>
+
+        <nav class="nav-drawer">
+            <div class="px-3 pb-3 mb-3 flex items-center justify-between" style="border-bottom: 1px solid var(--dark-border);">
+                <div>
+                    <span class="text-[10px] font-bold uppercase tracking-[0.22em] block" style="color: var(--text-muted);">Навигация RPM</span>
+                    <span class="font-serif text-lg font-bold" style="color: var(--text-primary);">Бюро «Heaven»</span>
+                </div>
+                <span class="w-2.5 h-2.5 rounded-full animate-pulse" style="background: var(--text-primary); box-shadow: 0 0 8px var(--white-detail);"></span>
+            </div>
+
+            <ul class="space-y-2">
+                <!-- Вкладка 1: Главная страница -->
+                <li class="nav-item">
+                    <button onclick="switchTab('home')" data-tab="home" class="nav-btn active w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-left group">
+                        <span class="w-9 h-9 rounded-xl volumetric-btn flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="text-sm font-semibold leading-tight" style="color: var(--text-primary);">Главная страница</div>
+                            <div class="text-[11px]" style="color: var(--text-muted);">Владелец и резиденция</div>
+                        </div>
+                    </button>
+                </li>
+
+                <!-- Вкладка 2: Альбом -->
+                <li class="nav-item">
+                    <button onclick="switchTab('album')" data-tab="album" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-left group">
+                        <span class="w-9 h-9 rounded-xl volumetric-btn flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                                <circle cx="8.5" cy="9.5" r="1.5"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 20"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="text-sm font-semibold leading-tight" style="color: var(--text-primary);">Альбом</div>
+                            <div class="text-[11px]" style="color: var(--text-muted);">Слайды со срока Лидера</div>
+                        </div>
+                    </button>
+                </li>
+
+                <!-- Вкладка 3: Прикрытие -->
+                <li class="nav-item">
+                    <button onclick="switchTab('cover')" data-tab="cover" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-left group">
+                        <span class="w-9 h-9 rounded-xl volumetric-btn flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <rect x="3" y="7" width="18" height="13" rx="2"/>
+                                <path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                                <path d="M3 12h18"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="text-sm font-semibold leading-tight" style="color: var(--text-primary);">Прикрытие</div>
+                            <div class="text-[11px]" style="color: var(--text-muted);">Легенда Русской Мафии</div>
+                        </div>
+                    </button>
+                </li>
+
+                <!-- Вкладка 4: Персонал -->
+                <li class="nav-item">
+                    <button onclick="switchTab('staff')" data-tab="staff" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-left group">
+                        <span class="w-9 h-9 rounded-xl volumetric-btn flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <div class="text-sm font-semibold leading-tight" style="color: var(--text-primary);">Персонал</div>
+                            <div class="text-[11px]" style="color: var(--text-muted);">Паспорта и личные дела</div>
+                        </div>
+                    </button>
+                </li>
+            </ul>
+
+            <div class="mt-4 pt-3 px-2 flex items-center justify-between text-[11px]" style="border-top: 1px solid var(--dark-border); color: var(--text-muted);">
+                <span>Лидер: <strong style="color: var(--text-primary);">Rpjitel</strong></span>
+                <span class="px-2 py-0.5 rounded volumetric-well font-mono text-[10px]" style="color: var(--text-primary);">RM • 3D GUI</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- =========================================================
+         ПРАВЫЙ ВЕРХНИЙ УГОЛ: ИНТЕРАКТИВНЫЙ 3D-ПЕРЕКЛЮЧАТЕЛЬ МОТИВА
+         (Без слов светлый/темный — объемный тумблер с Солнцем и Луной)
+         ========================================================= -->
+    <div class="theme-switcher-dock">
+        <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Переключить визуальный мотив" class="theme-capsule" title="Переключить мотив оформления">
+            <!-- Объемная 3D-шайба ползунка -->
+            <span class="theme-orb"></span>
+
+            <!-- Иконка светлого мотива (Сияющее солнце с лучами) -->
+            <span class="theme-icon-slot">
+                <svg class="sun-svg w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.25"/>
+                    <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
+                </svg>
+            </span>
+
+            <!-- Иконка темного мотива (Полумесяц со звездами) -->
+            <span class="theme-icon-slot">
+                <svg class="moon-svg w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" fill-opacity="0.25"/>
+                    <path d="M17.5 3.5v2M16.5 4.5h2" stroke-width="1.8"/>
+                    <circle cx="20" cy="7.5" r="0.8" fill="currentColor"/>
+                </svg>
+            </span>
+        </button>
+    </div>
+
+    <!-- Всплывающее объемное уведомление (Toast) -->
+    <div id="toastBox" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="volumetric-card-elevated px-5 py-3.5 rounded-2xl flex items-center gap-3 text-sm font-medium" style="color: var(--text-primary);">
+            <span class="w-2.5 h-2.5 rounded-full animate-ping" style="background: var(--text-primary);"></span>
+            <span id="toastText">Уведомление</span>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         ГЛАВНАЯ БОЛЬШАЯ 3D GUI-ПАНЕЛЬ
+         ========================================================= -->
+    <main class="w-full max-w-6xl gui-main-shell rounded-[28px] overflow-hidden z-10 mt-16 sm:mt-8">
+        
+        <!-- Верхняя объемная шапка GUI-окна -->
+        <header class="gui-header-bar px-6 sm:px-10 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 pl-10 sm:pl-12">
+                <!-- Объемный герб-логотип бюро -->
+                <div class="w-12 h-12 rounded-2xl volumetric-btn-primary flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/>
+                        <path d="M12 7v10M9 10h6"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold tracking-[0.22em] uppercase" style="color: var(--text-muted);">RPM • Официальный портал</span>
+                        <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-bold rounded-md volumetric-well" style="color: var(--text-primary);">EST. 1998</span>
+                    </div>
+                    <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight" style="color: var(--text-primary);">
+                        Похоронное бюро <span class="italic font-semibold" style="color: var(--text-secondary);">«Heaven»</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Правая часть шапки: Владелец + текущая вкладка -->
+            <div class="flex items-center gap-3 self-end sm:self-center pr-16 sm:pr-24 lg:pr-12">
+                <div class="text-right hidden md:block">
+                    <div class="text-[11px]" style="color: var(--text-muted);">Директор и владелец</div>
+                    <div class="text-sm font-semibold" style="color: var(--text-primary);">Джэрри Кобблпот <span style="color: var(--text-muted);" class="font-normal">(Rpjitel)</span></div>
+                </div>
+                <div class="h-8 w-[1px] hidden md:block" style="background: var(--dark-border);"></div>
+                <div class="px-4 py-2 rounded-xl volumetric-well text-xs font-semibold flex items-center gap-2" style="color: var(--text-primary);">
+                    <span class="w-2 h-2 rounded-full" style="background: var(--text-primary);"></span>
+                    <span id="currentTabLabel">Главная страница</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             ВКЛАДКА 1: ГЛАВНАЯ СТРАНИЦА (3D GUI)
+             ========================================================= -->
+        <section id="view-home" class="gui-view active p-6 sm:p-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+                
+                <!-- 3D-карточка владельца: Джэрри Кобблпот (Rpjitel) -->
+                <div class="lg:col-span-5 volumetric-card tilt-container rounded-2xl p-5 flex flex-col justify-between stagger-1">
+                    <div class="tilt-glare"></div>
+                    <div>
+                        <div class="flex items-center justify-between mb-3.5">
+                            <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--text-muted);">Владелец предприятия</span>
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold volumetric-btn-primary">Лидер • Rpjitel</span>
+                        </div>
+
+                        <!-- Глубокая 3D-ниша с портретом владельца -->
+                        <div class="relative group rounded-2xl overflow-hidden volumetric-well aspect-[4/4] flex items-center justify-center">
+                            <img id="ownerPhotoImg" src="" alt="Джэрри Кобблпот" class="w-full h-full object-cover hidden">
+                            
+                            <!-- Объемный портрет владельца в плаще и перчатках -->
+                            <div id="ownerPhotoPlaceholder" class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                                <svg class="w-44 h-44 drop-shadow-xl" viewBox="0 0 200 200" fill="none">
+                                    <defs>
+                                        <linearGradient id="coatGrad" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#2b303a"/>
+                                            <stop offset="100%" stop-color="#111318"/>
+                                        </linearGradient>
+                                        <linearGradient id="faceGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#f3f4f6"/>
+                                            <stop offset="100%" stop-color="#cbd5e1"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="100" cy="100" r="88" fill="#ffffff" fill-opacity="0.14" stroke="#9ca3af" stroke-width="1.5"/>
+                                    <!-- Кашемировое пальто -->
+                                    <path d="M34 184 C38 140, 65 126, 100 126 C135 126, 162 140, 166 184 Z" fill="url(#coatGrad)"/>
+                                    <!-- Белая рубашка и галстук -->
+                                    <polygon points="100,126 80,164 100,176 120,164" fill="#ffffff"/>
+                                    <polygon points="100,130 94,166 100,174 106,166" fill="#181b20"/>
+                                    <!-- Лацканы -->
+                                    <path d="M72 126 L92 168 L78 174 L60 135 Z" fill="#374151"/>
+                                    <path d="M128 126 L108 168 L122 174 L140 135 Z" fill="#374151"/>
+                                    <!-- Голова с объемной светотенью -->
+                                    <ellipse cx="100" cy="84" rx="25" ry="30" fill="url(#faceGrad)" stroke="#4b5563" stroke-width="1.8"/>
+                                    <path d="M75 78 C75 53, 125 53, 125 78 C122 63, 78 63, 75 78 Z" fill="#181b20"/>
+                                    <path d="M84 79 L95 81 M116 79 L105 81" stroke="#181b20" stroke-width="2.2" stroke-linecap="round"/>
+                                    <circle cx="90" cy="85" r="2" fill="#181b20"/>
+                                    <circle cx="110" cy="85" r="2" fill="#181b20"/>
+                                    <path d="M92 101 Q100 105 108 101" stroke="#374151" stroke-width="1.8" stroke-linecap="round"/>
+                                    <!-- Кожаная перчатка -->
+                                    <path d="M112 156 C118 147, 131 149, 133 158 C135 167, 122 173, 114 168 Z" fill="#111317" stroke="#6b7280" stroke-width="1"/>
+                                </svg>
+                                <span class="mt-2 text-xs font-medium" style="color: var(--text-muted);">Архивный портрет руководителя</span>
+                            </div>
+
+                            <!-- Тактильная кнопка загрузки фото -->
+                            <label class="absolute bottom-3 right-3 volumetric-btn text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 z-30">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/>
+                                </svg>
+                                <span>Загрузить фото</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'ownerPhotoImg', 'ownerPhotoPlaceholder', 'Фото владельца обновлено')">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-4 flex items-center justify-between" style="border-top: 1px solid var(--dark-border);">
+                        <div>
+                            <h2 class="font-serif text-2xl font-bold" style="color: var(--text-primary);">Джэрри Кобблпот</h2>
+                            <p class="text-xs" style="color: var(--text-muted);">Никнейм: <span class="font-bold" style="color: var(--text-primary);">Rpjitel</span> • Основатель бюро</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full volumetric-btn flex items-center justify-center" title="Подтвержденный статус">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка: Объемное фото здания + Описание -->
+                <div class="lg:col-span-7 flex flex-col justify-between gap-6 stagger-2">
+                    
+                    <!-- Карточка здания -->
+                    <div class="volumetric-card tilt-container rounded-2xl p-5">
+                        <div class="tilt-glare"></div>
+                        <div class="flex items-center justify-between mb-3.5">
+                            <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--text-muted);">Главный комплекс и резиденция</span>
+                            <span class="text-xs font-medium" style="color: var(--text-secondary);">Центральный округ • Парковка VIP</span>
+                        </div>
+
+                        <div class="relative rounded-2xl overflow-hidden volumetric-well aspect-[16/8.5] flex items-center justify-center">
+                            <img id="buildingPhotoImg" src="" alt="Здание похоронного бюро Heaven" class="w-full h-full object-cover hidden">
+                            
+                            <!-- 3D-иллюстрация резиденции "Heaven" и Черного Бумера -->
+                            <div id="buildingPhotoPlaceholder" class="w-full h-full">
+                                <svg class="w-full h-full object-cover" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice">
+                                    <defs>
+                                        <linearGradient id="sky3d" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#9aa3b2"/>
+                                            <stop offset="100%" stop-color="#dfe4ec"/>
+                                        </linearGradient>
+                                        <linearGradient id="facade3d" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#ffffff"/>
+                                            <stop offset="100%" stop-color="#cbd2dc"/>
+                                        </linearGradient>
+                                        <linearGradient id="carBody3d" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#374151"/>
+                                            <stop offset="35%" stop-color="#111318"/>
+                                            <stop offset="100%" stop-color="#050608"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="800" height="420" fill="url(#sky3d)"/>
+                                    <!-- Объемные тени здания -->
+                                    <rect x="138" y="102" width="540" height="245" fill="#1f2937" opacity="0.22"/>
+                                    <rect x="130" y="95" width="540" height="245" fill="url(#facade3d)" stroke="#6b7280" stroke-width="2"/>
+                                    <!-- Фронтон с 3D-карнизом -->
+                                    <polygon points="112,95 400,28 688,95" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>
+                                    <polygon points="145,95 400,44 655,95" fill="#f8fafc" stroke="#9ca3af" stroke-width="1.5"/>
+                                    
+                                    <!-- Вывеска HEAVEN -->
+                                    <rect x="302" y="108" width="196" height="34" rx="5" fill="#181b20" stroke="#ffffff" stroke-width="1.2"/>
+                                    <text x="400" y="130" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="16" letter-spacing="5" font-weight="bold">HEAVEN</text>
+
+                                    <!-- Объемные колонны с тенями -->
+                                    <g>
+                                        <rect x="180" y="150" width="24" height="190" fill="#9ca3af"/>
+                                        <rect x="175" y="150" width="20" height="190" fill="#ffffff"/>
+                                        <rect x="260" y="150" width="24" height="190" fill="#9ca3af"/>
+                                        <rect x="255" y="150" width="20" height="190" fill="#ffffff"/>
+                                        <rect x="528" y="150" width="24" height="190" fill="#9ca3af"/>
+                                        <rect x="523" y="150" width="20" height="190" fill="#ffffff"/>
+                                        <rect x="608" y="150" width="24" height="190" fill="#9ca3af"/>
+                                        <rect x="603" y="150" width="20" height="190" fill="#ffffff"/>
+                                    </g>
+
+                                    <!-- Окна -->
+                                    <g fill="#2d333f" stroke="#4b5563" stroke-width="2">
+                                        <rect x="210" y="165" width="32" height="75" rx="16"/>
+                                        <rect x="210" y="255" width="32" height="65" rx="4"/>
+                                        <rect x="558" y="165" width="32" height="75" rx="16"/>
+                                        <rect x="558" y="255" width="32" height="65" rx="4"/>
+                                    </g>
+
+                                    <!-- Парадный вход и ступени -->
+                                    <rect x="345" y="185" width="110" height="155" fill="#1f242d" stroke="#111318" stroke-width="2"/>
+                                    <line x1="400" y1="185" x2="400" y2="340" stroke="#9ca3af" stroke-width="2"/>
+                                    <rect x="325" y="340" width="150" height="8" fill="#e5e7eb" stroke="#6b7280"/>
+                                    <rect x="315" y="348" width="170" height="8" fill="#cbd5e1" stroke="#6b7280"/>
+
+                                    <!-- Асфальт -->
+                                    <rect x="0" y="356" width="800" height="64" fill="#8e98a8"/>
+                                    <line x1="0" y1="356" x2="800" y2="356" stroke="#475569" stroke-width="2"/>
+
+                                    <!-- ЧЕРНЫЙ БУМЕР (BMW E38) с бликами на кузове -->
+                                    <g transform="translate(460, 314)">
+                                        <ellipse cx="138" cy="55" rx="140" ry="9" fill="#090a0d" opacity="0.55"/>
+                                        <path d="M12 36 L25 22 L72 18 L112 4 L198 4 L236 20 L262 24 L265 44 L10 44 Z" fill="url(#carBody3d)" stroke="#4b5563" stroke-width="1.2"/>
+                                        <!-- Блик по линии кузова -->
+                                        <line x1="25" y1="25" x2="255" y2="25" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.2"/>
+                                        <path d="M78 18 L114 7 L154 7 L154 19 Z" fill="#1e222b"/>
+                                        <path d="M160 7 L195 7 L226 19 L160 19 Z" fill="#1e222b"/>
+                                        <rect x="8" y="27" width="6" height="8" rx="1" fill="#ffffff"/>
+                                        <rect x="14" y="25" width="13" height="5" rx="1" fill="#ffffff"/>
+                                        <circle cx="58" cy="44" r="15" fill="#090a0d" stroke="#6b7280" stroke-width="2"/>
+                                        <circle cx="58" cy="44" r="8" fill="#e5e7eb"/>
+                                        <circle cx="215" cy="44" r="15" fill="#090a0d" stroke="#6b7280" stroke-width="2"/>
+                                        <circle cx="215" cy="44" r="8" fill="#e5e7eb"/>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <label class="absolute bottom-3 right-3 volumetric-btn text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5 z-30">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/>
+                                </svg>
+                                <span>Сменить фото здания</span>
+                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'buildingPhotoImg', 'buildingPhotoPlaceholder', 'Фото здания обновлено')">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Объемная панель краткого описания -->
+                    <div class="volumetric-card-elevated rounded-2xl p-6 flex-1 flex flex-col justify-center">
+                        <div class="flex items-center gap-3 mb-2.5">
+                            <span class="w-7 h-[2.5px] rounded-full" style="background: var(--text-primary);"></span>
+                            <h3 class="font-serif text-xl font-bold" style="color: var(--text-primary);">Тишина, порядок и безупречный сервис</h3>
+                        </div>
+                        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                            Похоронное бюро <strong style="color: var(--text-primary);">«Heaven»</strong> под руководством <strong style="color: var(--text-primary);">Джэрри Кобблпота (Rpjitel)</strong> — это закрытое элитное агентство ритуальных услуг с безупречной репутацией. Мы обеспечиваем полный цикл деликатного сопровождения: от закрытых траурных церемоний и кремации до предоставления кортежа из тонированных черных седанов представительского класса.
+                        </p>
+                        <p class="text-sm leading-relaxed mt-2.5" style="color: var(--text-muted);">
+                            Наши сотрудники придерживаются строгого классического дресс-кода — длинные кашемировые плащи, черные кожаные перчатки и абсолютная невозмутимость при любых обстоятельствах.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Нижняя 3D-витрина мафийских атрибутов -->
+            <div class="mt-8 pt-6 stagger-3" style="border-top: 1px solid var(--dark-border);">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-xs font-bold uppercase tracking-[0.18em]" style="color: var(--text-muted);">3D-витрина атрибутов и экипировки «Heaven»</span>
+                    <span class="text-xs" style="color: var(--text-muted);">Наведите курсор для 3D-осмотра</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- Атрибут 1: Черный бумер -->
+                    <div class="volumetric-card tilt-container rounded-2xl p-5 cursor-pointer group">
+                        <div class="tilt-glare"></div>
+                        <div class="w-12 h-12 rounded-xl volumetric-btn flex items-center justify-center mb-3.5 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path d="M3 13l2-5h14l2 5v5h-2a2 2 0 01-4 0H9a2 2 0 01-4 0H3v-5z"/>
+                                <circle cx="7" cy="18" r="1.5"/>
+                                <circle cx="17" cy="18" r="1.5"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-sm" style="color: var(--text-primary);">Черный бумер (E38)</h4>
+                        <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">Тонированный представительский седан для сопровождения кортежей и ночных выездов.</p>
+                    </div>
+
+                    <!-- Атрибут 2: Дипломаты и наличные -->
+                    <div class="volumetric-card tilt-container rounded-2xl p-5 cursor-pointer group">
+                        <div class="tilt-glare"></div>
+                        <div class="w-12 h-12 rounded-xl volumetric-btn flex items-center justify-center mb-3.5 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <rect x="3" y="7" width="18" height="13" rx="2"/>
+                                <path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                                <path d="M9 13h6"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-sm" style="color: var(--text-primary);">Дипломаты и касса</h4>
+                        <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">Бронированные кейсы с закрытой документацией и пачками наличных средств.</p>
+                    </div>
+
+                    <!-- Атрибут 3: Кожаные перчатки и плащи -->
+                    <div class="volumetric-card tilt-container rounded-2xl p-5 cursor-pointer group">
+                        <div class="tilt-glare"></div>
+                        <div class="w-12 h-12 rounded-xl volumetric-btn flex items-center justify-center mb-3.5 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11V6a1.5 1.5 0 013 0v4m0-5a1.5 1.5 0 013 0v5m0-4a1.5 1.5 0 013 0v5m0-3a1.5 1.5 0 013 0v5a6 6 0 01-6 6h-2a6 6 0 01-6-6v-3a1.5 1.5 0 013 0"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-sm" style="color: var(--text-primary);">Плащи и перчатки</h4>
+                        <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">Длинные темные кашемировые пальто и черные кожаные перчатки — никаких лишних следов.</p>
+                    </div>
+
+                    <!-- Атрибут 4: Классический арсенал -->
+                    <div class="volumetric-card tilt-container rounded-2xl p-5 cursor-pointer group">
+                        <div class="tilt-glare"></div>
+                        <div class="w-12 h-12 rounded-xl volumetric-btn flex items-center justify-center mb-3.5 group-hover:scale-110 transition-transform">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8h16l2 3h-5l-1 3H9l-1 5H4l2-8H3V8z"/>
+                            </svg>
+                        </div>
+                        <h4 class="font-bold text-sm" style="color: var(--text-primary);">Личный аргумент</h4>
+                        <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">Классические вороненые пистолеты ТТ и ПМ в скрытых кобурах под полами плаща.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 2: АЛЬБОМ (СЛАЙДЕР СО СРОКА ЛИДЕРА)
+             ========================================================= -->
+        <section id="view-album" class="gui-view p-6 sm:p-10">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 stagger-1">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-[0.2em]" style="color: var(--text-muted);">Фотоархив резиденции</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold" style="color: var(--text-primary);">Хроника срока Лидера — Джэрри Кобблпот</h2>
+                </div>
+                <button onclick="toggleAddSlideModal()" class="volumetric-btn-primary px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 self-start sm:self-auto">
+                    <span>+ Добавить снимок в альбом</span>
+                </button>
+            </div>
+
+            <!-- Главный объемный блок слайдера -->
+            <div class="volumetric-card rounded-2xl p-5 sm:p-6 stagger-2">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    
+                    <!-- Изображение слайда в глубокой 3D-нише -->
+                    <div class="lg:col-span-8 relative rounded-2xl overflow-hidden volumetric-well aspect-[16/9]">
+                        <div id="slideVisualContainer" class="w-full h-full flex items-center justify-center">
+                            <!-- Рендерится через JS -->
+                        </div>
+
+                        <!-- Счетчик слайдов -->
+                        <div class="absolute top-3.5 left-3.5 volumetric-btn px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold">
+                            КАДР <span id="slideCounter">01 / 04</span>
+                        </div>
+                    </div>
+
+                    <!-- Описание слайда и объемные кнопки -->
+                    <div class="lg:col-span-4 flex flex-col justify-between h-full py-1">
+                        <div>
+                            <div class="inline-block px-3 py-1 rounded-lg volumetric-well text-[11px] font-semibold mb-3" style="color: var(--text-primary);" id="slideDateBadge">
+                                Архив • Срок Rpjitel
+                            </div>
+                            <h3 id="slideTitle" class="font-serif text-2xl font-bold leading-snug mb-3" style="color: var(--text-primary);">
+                                Заголовок слайда
+                            </h3>
+                            <p id="slideDesc" class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                                Описание события со срока Лидера.
+                            </p>
+                        </div>
+
+                        <div class="mt-8 pt-5" style="border-top: 1px solid var(--dark-border);">
+                            <div class="flex items-center justify-between gap-3">
+                                <button onclick="prevSlide()" class="flex-1 py-3 px-4 rounded-xl volumetric-btn font-semibold text-sm flex items-center justify-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                                    </svg>
+                                    <span>Назад</span>
+                                </button>
+                                <button onclick="nextSlide()" class="flex-1 py-3 px-4 rounded-xl volumetric-btn-primary font-semibold text-sm flex items-center justify-center gap-2">
+                                    <span>Вперед</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Индикаторы -->
+                            <div id="slideDots" class="flex items-center justify-center gap-2.5 mt-4"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Форма добавления своего слайда -->
+            <div id="addSlideForm" class="hidden mt-5 volumetric-card-elevated rounded-2xl p-5">
+                <h4 class="font-serif text-lg font-bold mb-3" style="color: var(--text-primary);">Добавить новую фотографию со срока в альбом</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <input type="text" id="newSlideTitle" placeholder="Название события..." class="px-4 py-2.5 rounded-xl volumetric-well text-sm focus:outline-none" style="color: var(--text-primary);">
+                    <input type="text" id="newSlideDesc" placeholder="Краткое описание ситуации..." class="px-4 py-2.5 rounded-xl volumetric-well text-sm focus:outline-none" style="color: var(--text-primary);">
+                    <div class="flex items-center gap-2">
+                        <label class="flex-1 px-3.5 py-2.5 rounded-xl volumetric-btn text-xs font-semibold cursor-pointer text-center truncate">
+                            <span id="newSlideFileName">Выбрать фото...</span>
+                            <input type="file" id="newSlideFile" accept="image/*" class="hidden" onchange="previewNewSlideFile(event)">
+                        </label>
+                        <button onclick="saveNewSlide()" class="px-4 py-2.5 rounded-xl volumetric-btn-primary text-xs font-bold">Сохранить</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 3: ПРИКРЫТИЕ (ЛЕГЕНДА РУССКОЙ МАФИИ)
+             ========================================================= -->
+        <section id="view-cover" class="gui-view p-6 sm:p-10">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between pb-5 mb-6 gap-4 stagger-1" style="border-bottom: 1px solid var(--dark-border);">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-[0.22em]" style="color: var(--text-muted);">Конфиденциальный регламент • Срок Rpjitel</span>
+                        <h2 class="font-serif text-3xl font-bold mt-1" style="color: var(--text-primary);">Прикрытие Русской Мафии: Бюро «Heaven»</h2>
+                    </div>
+                    <div class="px-3.5 py-1.5 rounded-xl volumetric-well text-xs font-mono font-bold" style="color: var(--text-primary);">
+                        СТАТУС: ОФИЦИАЛЬНОЕ ПРИКРЫТИЕ
+                    </div>
+                </div>
+
+                <!-- Две объемные 3D-карточки: Легальный фасад и Теневой контур -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 stagger-2">
+                    <!-- Легальная деятельность -->
+                    <div class="volumetric-card tilt-container rounded-2xl p-6">
+                        <div class="tilt-glare"></div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-10 h-10 rounded-xl volumetric-btn flex items-center justify-center font-serif font-bold text-lg">I</span>
+                            <h3 class="font-serif text-xl font-bold" style="color: var(--text-primary);">Официальный фасад</h3>
+                        </div>
+                        <p class="text-sm leading-relaxed mb-3" style="color: var(--text-secondary);">
+                            Для государственных структур, налоговой инспекции и жителей штата <strong style="color: var(--text-primary);">Похоронное бюро «Heaven»</strong> — это престижное ритуальное агентство полного цикла, основанное меценатом и предпринимателем <strong style="color: var(--text-primary);">Джэрри Кобблпотом (Rpjitel)</strong>.
+                        </p>
+                        <ul class="space-y-2.5 text-xs" style="color: var(--text-secondary);">
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
+                                <span>Организация закрытых VIP-церемоний прощания и элитная кремация.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
+                                <span>Изготовление мраморных мемориалов и гробов из ценных пород дерева.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
+                                <span>Аренда траурного кортежа из черных представительских седанов.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Теневая деятельность (Русская Мафия) -->
+                    <div class="volumetric-card-elevated tilt-container rounded-2xl p-6">
+                        <div class="tilt-glare"></div>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="w-10 h-10 rounded-xl volumetric-btn-primary flex items-center justify-center font-serif font-bold text-lg">II</span>
+                            <h3 class="font-serif text-xl font-bold" style="color: var(--text-primary);">Теневой контур организации</h3>
+                        </div>
+                        <p class="text-sm leading-relaxed mb-3" style="color: var(--text-secondary);">
+                            Под вывеской тихого ритуального дома функционирует штаб <strong style="color: var(--text-primary);">Русской Мафии</strong>. Специфика похоронного бизнеса обеспечивает неприкосновенность грузов и абсолютную конфиденциальность встреч.
+                        </p>
+                        <ul class="space-y-2.5 text-xs" style="color: var(--text-secondary);">
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
+                                <span>Легализация капитала через фиктивные договоры на элитные погребения.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
+                                <span>Транспортировка дипломатов с наличными и арсенала в закрытых гробах и багажниках черных бумеров.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
+                                <span>Проведение закрытых «сходок» в подземном крематории и кабинете директора.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Кодекс и дресс-код -->
+                <div class="volumetric-card rounded-2xl p-6 stagger-3">
+                    <h4 class="font-serif text-lg font-bold mb-2.5" style="color: var(--text-primary);">Внутренний устав и внешний облик сотрудников</h4>
+                    <p class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
+                        Каждый член организации, числящийся в штате «Heaven», обязан поддерживать легенду. При выезде на деловые переговоры или сопровождение груза используются исключительно автомобили темных оттенков (предпочтительно черный BMW 7-series E38), длинные темные кашемировые плащи, строгие костюмы и черные кожаные перчатки, исключающие оставление отпечатков. Любые вопросы решаются тихо, хладнокровно и без лишних свидетелей.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-4 text-xs" style="border-top: 1px solid var(--dark-border); color: var(--text-muted);">
+                        <span>Утверждено директором бюро: <strong style="color: var(--text-primary);">Джэрри Кобблпот (Rpjitel)</strong></span>
+                        <span class="font-mono">ДОКУМЕНТ № RM-777-HEAVEN</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ВКЛАДКА 4: ПЕРСОНАЛ (ВЕРТИКАЛЬНЫЙ СКРОЛЛ + ПАСПОРТА)
+             ========================================================= -->
+        <section id="view-staff" class="gui-view p-6 sm:p-10">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 stagger-1">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-[0.2em]" style="color: var(--text-muted);">Архив отдела кадров • Личные дела</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold" style="color: var(--text-primary);">Руководство и персонал бюро «Heaven»</h2>
+                </div>
+                <span class="text-xs font-semibold volumetric-well px-3.5 py-2 rounded-xl" style="color: var(--text-primary);">
+                    Листайте вниз для просмотра досье
+                </span>
+            </div>
+
+            <!-- Прокручиваемый контейнер со списком сотрудников -->
+            <div id="staffScrollList" class="max-h-[540px] overflow-y-auto pr-2 space-y-4 stagger-2">
+                <!-- Рендерится через JS -->
+            </div>
+        </section>
+
+        <!-- Нижний объемный колонтитул GUI-панели -->
+        <footer class="gui-header-bar px-6 sm:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between text-xs gap-2" style="color: var(--text-muted);">
+            <div>RPM • Похоронное бюро «Heaven» — Все права защищены</div>
+            <div class="flex items-center gap-4">
+                <span>Лидер организации: <strong style="color: var(--text-primary);">Джэрри Кобблпот (Rpjitel)</strong></span>
+            </div>
+        </footer>
+    </main>
+
+    <!-- =========================================================
+         JAVASCRIPT ЛОГИКА (ТЕМЫ, 3D-TILT, ПАРАЛЛАКС, СЛАЙДЕР, ПЕРСОНАЛ)
+         ========================================================= -->
+    <script>
+        // ---------------------------------------------------------
+        // 1. ПЕРЕКЛЮЧЕНИЕ МОТИВА (СВЕТЛЫЙ / ТЕМНЫЙ) С ТАКТИЛЬНЫМ ОТКЛИКОМ
+        // ---------------------------------------------------------
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const currentTheme = htmlEl.getAttribute('data-theme') || 'light';
+            const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
+            htmlEl.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('heaven_rpm_theme', nextTheme);
+        }
+
+        // Восстановление сохраненного мотива при загрузке
+        (function initTheme() {
+            const saved = localStorage.getItem('heaven_rpm_theme');
+            if (saved === 'dark' || saved === 'light') {
+                document.documentElement.setAttribute('data-theme', saved);
+            }
+        })();
+
+        // ---------------------------------------------------------
+        // 2. ИНТЕРАКТИВНЫЙ 3D-TILT И ПАРАЛЛАКС ФОНА ПРИ ДВИЖЕНИИ МЫШИ
+        // ---------------------------------------------------------
+        function init3DTilt() {
+            const cards = document.querySelectorAll('.tilt-container');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    // Угол наклона в 3D
+                    const rotateX = ((y - centerY) / centerY) * -4.5;
+                    const rotateY = ((x - centerX) / centerX) * 4.5;
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`;
+                    card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+                    card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+                });
+            });
+        }
+
+        // Параллакс фоновых световых сфер
+        document.addEventListener('mousemove', (e) => {
+            const xRatio = (e.clientX / window.innerWidth - 0.5) * 30;
+            const yRatio = (e.clientY / window.innerHeight - 0.5) * 30;
+            const orb1 = document.getElementById('orb1');
+            const orb2 = document.getElementById('orb2');
+            if (orb1) orb1.style.transform = `translate(${xRatio}px, ${yRatio}px)`;
+            if (orb2) orb2.style.transform = `translate(${-xRatio * 1.2}px, ${-yRatio * 1.2}px)`;
+        });
+
+        // ---------------------------------------------------------
+        // 3. НАВИГАЦИЯ ПО ВКЛАДКАМ
+        // ---------------------------------------------------------
+        const tabNames = {
+            home: 'Главная страница',
+            album: 'Альбом',
+            cover: 'Прикрытие',
+            staff: 'Персонал'
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.gui-view').forEach(view => {
+                view.classList.remove('active');
+            });
+
+            const targetView = document.getElementById(`view-${tabId}`);
+            if (targetView) {
+                targetView.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            document.getElementById('currentTabLabel').textContent = tabNames[tabId] || 'Главная страница';
+            document.getElementById('navZone').classList.remove('menu-open');
+            init3DTilt();
+        }
+
+        function toggleMenuClick() {
+            document.getElementById('navZone').classList.toggle('menu-open');
+        }
+
+        function closeMenuMobile() {
+            document.getElementById('navZone').classList.remove('menu-open');
+        }
+
+        function showToast(message) {
+            const box = document.getElementById('toastBox');
+            const text = document.getElementById('toastText');
+            text.textContent = message;
+            box.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                box.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        function handleImageUpload(event, imgId, placeholderId, successMsg) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById(imgId);
+                const placeholder = document.getElementById(placeholderId);
+                if (img) {
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                }
+                if (placeholder) {
+                    placeholder.classList.add('hidden');
+                }
+                showToast(successMsg);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ---------------------------------------------------------
+        // 4. СЛАЙДЕР ("АЛЬБОМ")
+        // ---------------------------------------------------------
+        const albumSlides = [
+            {
+                title: 'Прибытие кортежа на черных бумерах',
+                date: 'Архив №01 • Срок Rpjitel',
+                desc: 'Вечерний выезд старшего состава похоронного бюро «Heaven». Три тонированных черных седана BMW E38 выстроились у главного входа резиденции перед закрытой встречей с партнерами.',
+                svg: `
+                    <svg class="w-full h-full object-cover" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+                        <rect width="800" height="450" fill="#9aa3b2"/>
+                        <rect width="800" height="290" fill="#d1d6df"/>
+                        <rect x="80" y="40" width="45" height="250" fill="#b4bcc8"/>
+                        <rect x="240" y="40" width="45" height="250" fill="#b4bcc8"/>
+                        <rect x="515" y="40" width="45" height="250" fill="#b4bcc8"/>
+                        <rect x="675" y="40" width="45" height="250" fill="#b4bcc8"/>
+                        <rect x="0" y="290" width="800" height="160" fill="#6b7280"/>
+                        <g transform="translate(150, 215) scale(1.75)">
+                            <ellipse cx="140" cy="56" rx="140" ry="9" fill="#090a0d" opacity="0.5"/>
+                            <path d="M12 36 L25 22 L72 18 L112 4 L198 4 L236 20 L262 24 L265 44 L10 44 Z" fill="#14171d"/>
+                            <path d="M78 18 L114 7 L154 7 L154 19 Z" fill="#2c323d"/>
+                            <path d="M160 7 L195 7 L226 19 L160 19 Z" fill="#2c323d"/>
+                            <line x1="25" y1="26" x2="255" y2="26" stroke="#ffffff" stroke-width="1"/>
+                            <rect x="14" y="25" width="14" height="5" rx="1" fill="#ffffff"/>
+                            <circle cx="58" cy="44" r="15" fill="#09090b" stroke="#6b7280" stroke-width="2"/>
+                            <circle cx="58" cy="44" r="8" fill="#e5e7eb"/>
+                            <circle cx="215" cy="44" r="15" fill="#09090b" stroke="#6b7280" stroke-width="2"/>
+                            <circle cx="215" cy="44" r="8" fill="#e5e7eb"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                title: 'Передача дипломатов в закрытом зале',
+                date: 'Архив №02 • Срок Rpjitel',
+                desc: 'Финансовый отчет и распределение кассы предприятия. В кожаных дипломатах — наличные средства, оформленные по документам как оплата за элитные ритуальные услуги.',
+                svg: `
+                    <svg class="w-full h-full object-cover" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+                        <rect width="800" height="450" fill="#cbd2dc"/>
+                        <polygon points="100,260 700,260 760,450 40,450" fill="#9aa3b2" stroke="#6b7280" stroke-width="2"/>
+                        <g transform="translate(270, 165)">
+                            <rect x="0" y="30" width="260" height="155" rx="14" fill="#181b20" stroke="#ffffff" stroke-width="1.5"/>
+                            <path d="M90 30 V12 A12 12 0 0 1 102 0 H158 A12 12 0 0 1 170 12 V30" fill="none" stroke="#181b20" stroke-width="10"/>
+                            <line x1="0" y1="85" x2="260" y2="85" stroke="#4b5563" stroke-width="2"/>
+                            <rect x="55" y="75" width="24" height="20" rx="3" fill="#ffffff" stroke="#4b5563"/>
+                            <rect x="181" y="75" width="24" height="20" rx="3" fill="#ffffff" stroke="#4b5563"/>
+                        </g>
+                        <g transform="translate(150, 295)">
+                            <rect x="0" y="10" width="95" height="42" rx="4" fill="#ffffff" stroke="#4b5563" stroke-width="1.5"/>
+                            <rect x="38" y="10" width="18" height="42" fill="#9ca3af"/>
+                            <rect x="12" y="0" width="95" height="42" rx="4" fill="#f8fafc" stroke="#4b5563" stroke-width="1.5"/>
+                            <rect x="50" y="0" width="18" height="42" fill="#6b7280"/>
+                        </g>
+                    </svg>
+                `
+            },
+            {
+                title: 'Совещание в кабинете Джэрри Кобблпота',
+                date: 'Архив №03 • Срок Rpjitel',
+                desc: 'Старший состав в строгих черных плащах и кожаных перчатках обсуждает контроль над районами и безопасность логистики бюро «Heaven».',
+                svg: `
+                    <svg class="w-full h-full object-cover" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+                        <rect width="800" height="450" fill="#d8dde6"/>
+                        <rect x="180" y="40" width="440" height="250" fill="#b4bcc8" stroke="#6b7280" stroke-width="3"/>
+                        <line x1="400" y1="40" x2="400" y2="290" stroke="#6b7280" stroke-width="3"/>
+                        <line x1="180" y1="165" x2="620" y2="165" stroke="#6b7280" stroke-width="3"/>
+                        <g fill="#181b20">
+                            <circle cx="290" cy="210" r="24"/>
+                            <path d="M245 360 C248 265, 332 265, 335 360 Z"/>
+                            <circle cx="400" cy="195" r="26"/>
+                            <path d="M350 360 C354 255, 446 255, 450 360 Z"/>
+                            <circle cx="510" cy="212" r="24"/>
+                            <path d="M465 360 C468 265, 552 265, 555 360 Z"/>
+                        </g>
+                        <rect x="0" y="355" width="800" height="95" fill="#9aa3b2"/>
+                    </svg>
+                `
+            },
+            {
+                title: 'Вечерний рейд и проверка охраны',
+                date: 'Архив №04 • Срок Rpjitel',
+                desc: 'Инспекция территории крематория и автопарка. Безупречная дисциплина, тишина и полная готовность личного состава к любым задачам.',
+                svg: `
+                    <svg class="w-full h-full object-cover" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
+                        <rect width="800" height="450" fill="#bfc6d2"/>
+                        <line x1="160" y1="90" x2="160" y2="340" stroke="#374151" stroke-width="6"/>
+                        <circle cx="160" cy="85" r="18" fill="#ffffff" stroke="#4b5563" stroke-width="2"/>
+                        <line x1="640" y1="90" x2="640" y2="340" stroke="#374151" stroke-width="6"/>
+                        <circle cx="640" cy="85" r="18" fill="#ffffff" stroke="#4b5563" stroke-width="2"/>
+                        <g transform="translate(290, 140) scale(1.2)" fill="#181b20">
+                            <path d="M20 30 H165 L178 48 H135 L128 72 H82 L70 135 H32 L46 72 H20 Z"/>
+                            <rect x="35" y="36" width="110" height="8" fill="#ffffff" fill-opacity="0.3"/>
+                        </g>
+                        <rect x="0" y="340" width="800" height="110" fill="#7c8594"/>
+                    </svg>
+                `
+            }
+        ];
+
+        let currentSlideIndex = 0;
+        let pendingSlideImage = null;
+
+        function renderSlide() {
+            const slide = albumSlides[currentSlideIndex];
+            const visualContainer = document.getElementById('slideVisualContainer');
+            const titleEl = document.getElementById('slideTitle');
+            const descEl = document.getElementById('slideDesc');
+            const dateEl = document.getElementById('slideDateBadge');
+            const counterEl = document.getElementById('slideCounter');
+            const dotsEl = document.getElementById('slideDots');
+
+            visualContainer.classList.remove('slide-anim');
+            void visualContainer.offsetWidth;
+            visualContainer.classList.add('slide-anim');
+
+            if (slide.imageUrl) {
+                visualContainer.innerHTML = `<img src="${slide.imageUrl}" alt="${slide.title}" class="w-full h-full object-cover">`;
+            } else {
+                visualContainer.innerHTML = slide.svg;
+            }
+
+            titleEl.textContent = slide.title;
+            descEl.textContent = slide.desc;
+            dateEl.textContent = slide.date;
+
+            const currentNum = String(currentSlideIndex + 1).padStart(2, '0');
+            const totalNum = String(albumSlides.length).padStart(2, '0');
+            counterEl.textContent = `${currentNum} / ${totalNum}`;
+
+            dotsEl.innerHTML = albumSlides.map((_, idx) => `
+                <button onclick="goToSlide(${idx})" aria-label="Слайд ${idx + 1}" class="h-2.5 rounded-full transition-all ${idx === currentSlideIndex ? 'w-8 volumetric-btn-primary' : 'w-2.5 volumetric-well'}"></button>
+            `).join('');
+        }
+
+        function nextSlide() {
+            currentSlideIndex = (currentSlideIndex + 1) % albumSlides.length;
+            renderSlide();
+        }
+
+        function prevSlide() {
+            currentSlideIndex = (currentSlideIndex - 1 + albumSlides.length) % albumSlides.length;
+            renderSlide();
+        }
+
+        function goToSlide(index) {
+            currentSlideIndex = index;
+            renderSlide();
+        }
+
+        function toggleAddSlideModal() {
+            document.getElementById('addSlideForm').classList.toggle('hidden');
+        }
+
+        function previewNewSlideFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            document.getElementById('newSlideFileName').textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                pendingSlideImage = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveNewSlide() {
+            const title = document.getElementById('newSlideTitle').value.trim();
+            const desc = document.getElementById('newSlideDesc').value.trim();
+            if (!title) {
+                showToast('Введите название события для слайда');
+                return;
+            }
+
+            albumSlides.push({
+                title: title,
+                date: `Архив №0${albumSlides.length + 1} • Добавлено вручную`,
+                desc: desc || 'Памятный снимок со срока Лидера Джэрри Кобблпота (Rpjitel).',
+                imageUrl: pendingSlideImage,
+                svg: albumSlides[0].svg
+            });
+
+            document.getElementById('newSlideTitle').value = '';
+            document.getElementById('newSlideDesc').value = '';
+            document.getElementById('newSlideFileName').textContent = 'Выбрать фото...';
+            pendingSlideImage = null;
+            document.getElementById('addSlideForm').classList.add('hidden');
+
+            currentSlideIndex = albumSlides.length - 1;
+            renderSlide();
+            showToast('Новый снимок добавлен в альбом');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const albumView = document.getElementById('view-album');
+            if (albumView && albumView.classList.contains('active')) {
+                if (e.key === 'ArrowRight') nextSlide();
+                if (e.key === 'ArrowLeft') prevSlide();
+            }
+        });
+
+        // ---------------------------------------------------------
+        // 5. ПЕРСОНАЛ ("ПЕРСОНАЛ" / ОБЪЕМНЫЕ ЛИЧНЫЕ ДЕЛА С ПАСПОРТОМ)
+        // ---------------------------------------------------------
+        const staffMembers = [
+            {
+                id: 'staff-1',
+                name: 'Джэрри Кобблпот (Rpjitel)',
+                role: 'Директор похоронного бюро / Глава организации',
+                passport: 'RM-0001-77',
+                status: 'Владелец',
+                desc: 'Основатель и единоличный руководитель бюро «Heaven». Предпочитает строгие кашемировые пальто, черные кожаные перчатки и личный бронированный черный бумер. Решает ключевые вопросы бизнеса и дипломатии.',
+                hairColor: '#181b20'
+            },
+            {
+                id: 'staff-2',
+                name: 'Виктор Морозов',
+                role: 'Заместитель директора по общим вопросам',
+                passport: 'RM-0002-77',
+                status: 'Старший состав',
+                desc: 'Правая рука Джэрри Кобблпота. Отвечает за распределение дипломатов с финансовой отчетностью, координацию старшего состава и чистоту всех официальных контрактов агентства.',
+                hairColor: '#2d333f'
+            },
+            {
+                id: 'staff-3',
+                name: 'Алексей Соколов',
+                role: 'Начальник транспортного отдела и кортежа',
+                passport: 'RM-0014-77',
+                status: 'Старший состав',
+                desc: 'Курирует автопарк бюро «Heaven», включая колонну черных седанов BMW E38 и спецавтомобили. Лично следит за маршрутами сопровождения VIP-грузов и безопасностью передвижения.',
+                hairColor: '#111318'
+            },
+            {
+                id: 'staff-4',
+                name: 'Дмитрий Волков',
+                role: 'Руководитель службы внутренней безопасности',
+                passport: 'RM-0021-77',
+                status: 'Охрана HQ',
+                desc: 'Обеспечивает порядок на территории резиденции и крематория. Всегда при исполнении в длинном темном плаще, с вороненым ТТ в кобуре и безупречной выдержкой.',
+                hairColor: '#4b5563'
+            },
+            {
+                id: 'staff-5',
+                name: 'Николай Белов',
+                role: 'Старший распорядитель церемоний',
+                passport: 'RM-0038-77',
+                status: 'Персонал',
+                desc: 'Главный специалист по легальному фасаду агентства. Организует траурные мероприятия, работает с документацией и поддерживает безупречную репутацию «Heaven» перед властями.',
+                hairColor: '#6b7280'
+            }
+        ];
+
+        function renderStaff() {
+            const container = document.getElementById('staffScrollList');
+            container.innerHTML = staffMembers.map(member => `
+                <article class="volumetric-card tilt-container rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5 relative overflow-hidden">
+                    <div class="tilt-glare"></div>
+                    
+                    <!-- Объемная паспортная ниша 3x4 -->
+                    <div class="relative w-28 h-36 rounded-2xl volumetric-well shrink-0 overflow-hidden group z-10">
+                        <img id="img-${member.id}" src="" alt="${member.name}" class="w-full h-full object-cover hidden">
+                        
+                        <div id="ph-${member.id}" class="w-full h-full flex flex-col items-center justify-center relative">
+                            <svg class="w-24 h-28 drop-shadow" viewBox="0 0 120 140" fill="none">
+                                <path d="M15 138 C18 106, 40 96, 60 96 C80 96, 102 106, 105 138 Z" fill="#181b20"/>
+                                <polygon points="60,96 48,122 60,130 72,122" fill="#ffffff"/>
+                                <polygon points="60,99 57,124 60,129 63,124" fill="#111318"/>
+                                <ellipse cx="60" cy="60" rx="19" ry="23" fill="#e5e7eb" stroke="#374151" stroke-width="1.5"/>
+                                <path d="M41 55 C41 36, 79 36, 79 55 C76 44, 44 44, 41 55 Z" fill="${member.hairColor}"/>
+                                <circle cx="52" cy="60" r="1.6" fill="#181b20"/>
+                                <circle cx="68" cy="60" r="1.6" fill="#181b20"/>
+                                <path d="M54 72 Q60 74 66 72" stroke="#374151" stroke-width="1.4" stroke-linecap="round"/>
+                            </svg>
+                            <div class="passport-stamp absolute bottom-1.5 right-1 px-1.5 py-0.5 text-[7px] font-bold uppercase leading-none">
+                                УФМС • RPM
+                            </div>
+                        </div>
+
+                        <label title="Загрузить фото из паспорта" class="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-semibold cursor-pointer text-center p-1 z-20">
+                            <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/>
+                            </svg>
+                            <span>Сменить фото</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'img-${member.id}', 'ph-${member.id}', 'Паспортное фото обновлено')">
+                        </label>
+                    </div>
+
+                    <!-- Информация из паспорта и досье -->
+                    <div class="flex-1 min-w-0 z-10">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-2.5">
+                                <h3 class="font-serif text-xl font-bold" style="color: var(--text-primary);">${member.name}</h3>
+                                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold volumetric-btn">${member.status}</span>
+                            </div>
+                            <span class="text-xs font-mono" style="color: var(--text-muted);">ПАСПОРТ № ${member.passport}</span>
+                        </div>
+
+                        <div class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
+                            ${member.role}
+                        </div>
+
+                        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                            ${member.desc}
+                        </p>
+                    </div>
+                </article>
+            `).join('');
+            init3DTilt();
+        }
+
+        // Инициализация при загрузке
+        window.onload = function() {
+            renderSlide();
+            renderStaff();
+            init3DTilt();
+        };
+    </script>
+</body>
+</html>
