@@ -1,944 +1,29 @@
-<!DOCTYPE html>
-<html lang="ru" data-theme="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+```html
+<!-- ... existing code ... -->
     <title>RPM | Похоронное бюро «Heaven» — 3D GUI</title>
     <!-- Подключение Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение официального SDK Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Подключение премиальных шрифтов Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-                        sans: ['"Inter"', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* =========================================================
-           СИСТЕМА ТЕМ И ОБЪЕМНЫХ МАТЕРИАЛОВ (СВЕТЛЫЙ / ТЕМНЫЙ МОТИВ)
-           ========================================================= */
-        :root, [data-theme="light"] {
-            /* Светлый мотив: светло-серый, серый и белые акценты */
-            --bg-base: #cfd5dd;
-            --bg-gradient-1: #e4e8ee;
-            --bg-gradient-2: #bcc4cf;
-            --grid-line: rgba(34, 40, 49, 0.055);
-            
-            --gui-shell: linear-gradient(145deg, #e1e5eb 0%, #cdd3dc 100%);
-            --gui-header: linear-gradient(180deg, #eef1f5 0%, #d8dde5 100%);
-            --surface-1: linear-gradient(145deg, #e7ebf0 0%, #d4dae3 100%);
-            --surface-2: linear-gradient(145deg, #f3f5f8 0%, #dfe4ec 100%);
-            --surface-inset: #c7ced8;
-            --surface-glass: rgba(235, 239, 245, 0.88);
-            
-            --text-primary: #1a1d24;
-            --text-secondary: #434a56;
-            --text-muted: #687180;
-            
-            --white-detail: #ffffff;
-            --white-border: rgba(255, 255, 255, 0.85);
-            --dark-border: rgba(26, 29, 36, 0.14);
-            --accent-solid: #232730;
-            --accent-text: #ffffff;
-
-            /* Многослойные реалистичные 3D тени и внутренние фаски */
-            --shadow-gui: 
-                0 35px 80px -15px rgba(22, 26, 33, 0.32),
-                0 15px 30px -10px rgba(22, 26, 33, 0.18),
-                inset 0 2px 2px rgba(255, 255, 255, 0.95),
-                inset 0 -3px 6px rgba(22, 26, 33, 0.14);
-
-            --shadow-card: 
-                0 16px 32px -10px rgba(22, 26, 33, 0.2),
-                0 4px 10px -2px rgba(22, 26, 33, 0.1),
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
-                inset 0 -2px 4px rgba(22, 26, 33, 0.1);
-
-            --shadow-card-hover: 
-                0 26px 48px -12px rgba(22, 26, 33, 0.28),
-                0 8px 18px -4px rgba(22, 26, 33, 0.15),
-                inset 0 2px 2px rgba(255, 255, 255, 1),
-                inset 0 -2px 5px rgba(22, 26, 33, 0.14);
-
-            --shadow-inset-well: 
-                inset 0 5px 12px rgba(22, 26, 33, 0.22),
-                inset 0 1px 3px rgba(22, 26, 33, 0.16),
-                0 1px 0 rgba(255, 255, 255, 0.85);
-
-            --shadow-btn: 
-                0 8px 18px -4px rgba(22, 26, 33, 0.24),
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
-                inset 0 -2px 3px rgba(22, 26, 33, 0.15);
-
-            --glare-color: rgba(255, 255, 255, 0.55);
-        }
-
-        [data-theme="dark"] {
-            /* Темный мотив: серый и темно-серый с четкими белыми деталями */
-            --bg-base: #16181d;
-            --bg-gradient-1: #23272f;
-            --bg-gradient-2: #111317;
-            --grid-line: rgba(255, 255, 255, 0.045);
-
-            --gui-shell: linear-gradient(145deg, #272b33 0%, #1c1f26 100%);
-            --gui-header: linear-gradient(180deg, #2e333d 0%, #21252c 100%);
-            --surface-1: linear-gradient(145deg, #2d323b 0%, #21252c 100%);
-            --surface-2: linear-gradient(145deg, #353b46 0%, #262a33 100%);
-            --surface-inset: #16191f;
-            --surface-glass: rgba(34, 38, 46, 0.9);
-
-            --text-primary: #f5f7fa;
-            --text-secondary: #c9d0dc;
-            --text-muted: #8e96a4;
-
-            --white-detail: #ffffff;
-            --white-border: rgba(255, 255, 255, 0.22);
-            --dark-border: rgba(255, 255, 255, 0.12);
-            --accent-solid: #f3f4f6;
-            --accent-text: #16181d;
-
-            /* Глубокие объемные тени + белые световые фаски на гранях */
-            --shadow-gui: 
-                0 40px 95px -15px rgba(0, 0, 0, 0.78),
-                0 15px 35px -10px rgba(0, 0, 0, 0.6),
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.25),
-                inset 0 -3px 8px rgba(0, 0, 0, 0.65);
-
-            --shadow-card: 
-                0 18px 36px -10px rgba(0, 0, 0, 0.65),
-                0 6px 14px -3px rgba(0, 0, 0, 0.45),
-                inset 0 1px 1px rgba(255, 255, 255, 0.22),
-                inset 0 -2px 5px rgba(0, 0, 0, 0.55);
-
-            --shadow-card-hover: 
-                0 28px 54px -12px rgba(0, 0, 0, 0.8),
-                0 10px 22px -4px rgba(0, 0, 0, 0.55),
-                inset 0 1.5px 1px rgba(255, 255, 255, 0.38),
-                inset 0 -2px 6px rgba(0, 0, 0, 0.65);
-
-            --shadow-inset-well: 
-                inset 0 6px 16px rgba(0, 0, 0, 0.72),
-                inset 0 1px 3px rgba(0, 0, 0, 0.6),
-                0 1px 0 rgba(255, 255, 255, 0.16);
-
-            --shadow-btn: 
-                0 10px 22px -4px rgba(0, 0, 0, 0.65),
-                inset 0 1px 1px rgba(255, 255, 255, 0.28),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.55);
-
-            --glare-color: rgba(255, 255, 255, 0.16);
-        }
-
-        /* =========================================================
-           ГЛОБАЛЬНЫЕ ОБЪЕМНЫЕ СТИЛИ И ПЕРЕХОДЫ
-           ========================================================= */
-        * {
-            transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-                        color 0.35s ease,
-                        box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        body {
-            background-color: var(--bg-base);
-            background-image: 
-                radial-gradient(circle at 20% 15%, var(--bg-gradient-1) 0%, transparent 55%),
-                radial-gradient(circle at 85% 85%, var(--bg-gradient-2) 0%, transparent 60%);
-            color: var(--text-primary);
-            overflow-x: hidden;
-            perspective: 1600px;
-        }
-
-        /* Объемная архитектурная сетка с параллаксом */
-        .bg-3d-grid {
-            background-size: 56px 56px;
-            background-image: 
-                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-            transform: translateZ(-50px);
-        }
-
-        /* Классы объемных поверхностей */
-        .gui-main-shell {
-            background: var(--gui-shell);
-            box-shadow: var(--shadow-gui);
-            border: 1px solid var(--white-border);
-            transform-style: preserve-3d;
-        }
-
-        .gui-header-bar {
-            background: var(--gui-header);
-            border-bottom: 1px solid var(--dark-border);
-            box-shadow: inset 0 1px 0 var(--white-border), 0 6px 16px -6px rgba(0,0,0,0.12);
-        }
-
-        .volumetric-card {
-            background: var(--surface-1);
-            box-shadow: var(--shadow-card);
-            border: 1px solid var(--white-border);
-            position: relative;
-            transform-style: preserve-3d;
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, background 0.45s ease;
-        }
-
-        .volumetric-card:hover {
-            box-shadow: var(--shadow-card-hover);
-        }
-
-        .volumetric-card-elevated {
-            background: var(--surface-2);
-            box-shadow: var(--shadow-card);
-            border: 1px solid var(--white-border);
-        }
-
-        /* Вдавленная 3D-рамка (ниша для фото, инпутов и экранов) */
-        .volumetric-well {
-            background: var(--surface-inset);
-            box-shadow: var(--shadow-inset-well);
-            border: 1px solid var(--dark-border);
-        }
-
-        /* Объемная тактильная кнопка */
-        .volumetric-btn {
-            background: var(--surface-2);
-            color: var(--text-primary);
-            box-shadow: var(--shadow-btn);
-            border: 1px solid var(--white-border);
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.3s ease;
-        }
-
-        .volumetric-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .volumetric-btn:active {
-            transform: translateY(1px) scale(0.98);
-            box-shadow: var(--shadow-inset-well);
-        }
-
-        .volumetric-btn-primary {
-            background: var(--accent-solid);
-            color: var(--accent-text);
-            box-shadow: var(--shadow-btn);
-            border: 1px solid var(--white-border);
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
-        }
-
-        .volumetric-btn-primary:hover {
-            transform: translateY(-2px);
-        }
-
-        .volumetric-btn-primary:active {
-            transform: translateY(1px) scale(0.98);
-        }
-
-        /* Слой светового блика для 3D-наклона карточек */
-        .tilt-glare {
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            pointer-events: none;
-            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), var(--glare-color) 0%, transparent 65%);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            z-index: 20;
-        }
-        .tilt-container:hover .tilt-glare {
-            opacity: 1;
-        }
-
-        /* Кастомный скроллбар */
-        ::-webkit-scrollbar {
-            width: 7px;
-            height: 7px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--surface-inset);
-            border-radius: 10px;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.15);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--text-muted);
-            border-radius: 10px;
-            border: 1px solid var(--white-border);
-        }
-
-        /* =========================================================
-           ЛЕВЫЙ ВЕРХНИЙ УГОЛ: 3D ТРИ ПОЛОСКИ + ВЫЕЗЖАЮЩИЙ ПРЯМОУГОЛЬНИК
-           ========================================================= */
-        .nav-hover-zone {
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 60;
-            padding: 20px;
-            perspective: 1200px;
-        }
-
-        .burger-trigger {
-            width: 56px;
-            height: 56px;
-            background: var(--surface-2);
-            border: 1px solid var(--white-border);
-            border-radius: 16px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            box-shadow: var(--shadow-btn);
-            transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-            position: relative;
-            z-index: 70;
-        }
-
-        .burger-line {
-            width: 24px;
-            height: 2.5px;
-            background-color: var(--text-primary);
-            border-radius: 3px;
-            box-shadow: 0 1px 1px rgba(255,255,255,0.2);
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-            transform-origin: center;
-        }
-
-        .nav-hover-zone:hover .burger-trigger,
-        .nav-hover-zone.menu-open .burger-trigger {
-            background: var(--accent-solid);
-            transform: scale(1.06) rotateZ(2deg);
-        }
-
-        .nav-hover-zone:hover .burger-line,
-        .nav-hover-zone.menu-open .burger-line {
-            background-color: var(--accent-text);
-        }
-
-        .nav-hover-zone:hover .burger-line:nth-child(1),
-        .nav-hover-zone.menu-open .burger-line:nth-child(1) {
-            transform: translateY(8.5px) rotate(45deg);
-            width: 22px;
-        }
-
-        .nav-hover-zone:hover .burger-line:nth-child(2),
-        .nav-hover-zone.menu-open .burger-line:nth-child(2) {
-            opacity: 0;
-            transform: translateX(-12px) scaleX(0.3);
-        }
-
-        .nav-hover-zone:hover .burger-line:nth-child(3),
-        .nav-hover-zone.menu-open .burger-line:nth-child(3) {
-            transform: translateY(-8.5px) rotate(-45deg);
-            width: 22px;
-        }
-
-        /* Выезжающий объемный 3D-прямоугольник меню */
-        .nav-drawer {
-            position: fixed;
-            top: 14px;
-            left: 14px;
-            width: 325px;
-            background: var(--surface-glass);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--white-border);
-            border-radius: 24px;
-            padding: 88px 18px 22px 18px;
-            box-shadow: var(--shadow-gui);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateX(-45px) rotateY(-18deg) scale(0.94);
-            transform-origin: left center;
-            transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-            z-index: 65;
-        }
-
-        .nav-hover-zone:hover .nav-drawer,
-        .nav-hover-zone.menu-open .nav-drawer {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(0) rotateY(0deg) scale(1);
-        }
-
-        .nav-item {
-            opacity: 0;
-            transform: translateX(-20px) translateZ(10px);
-            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-
-        .nav-hover-zone:hover .nav-item:nth-child(1),
-        .nav-hover-zone.menu-open .nav-item:nth-child(1) { opacity: 1; transform: translateX(0); transition-delay: 0.06s; }
-        .nav-hover-zone:hover .nav-item:nth-child(2),
-        .nav-hover-zone.menu-open .nav-item:nth-child(2) { opacity: 1; transform: translateX(0); transition-delay: 0.12s; }
-        .nav-hover-zone:hover .nav-item:nth-child(3),
-        .nav-hover-zone.menu-open .nav-item:nth-child(3) { opacity: 1; transform: translateX(0); transition-delay: 0.18s; }
-        .nav-hover-zone:hover .nav-item:nth-child(4),
-        .nav-hover-zone.menu-open .nav-item:nth-child(4) { opacity: 1; transform: translateX(0); transition-delay: 0.24s; }
-
-        .nav-btn {
-            border: 1px solid transparent;
-            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .nav-btn:hover {
-            background: var(--surface-2);
-            border-color: var(--white-border);
-            box-shadow: var(--shadow-card);
-            transform: translateX(5px);
-        }
-        .nav-btn.active {
-            background: var(--surface-2);
-            border-color: var(--white-border);
-            box-shadow: var(--shadow-card);
-        }
-
-        /* =========================================================
-           ПРАВЫЙ ВЕРХНИЙ УГОЛ: ИНТЕРАКТИВНЫЙ 3D-ПЕРЕКЛЮЧАТЕЛЬ МОТИВА
-           (БЕЗ СЛОВ СВЕТЛЫЙ/ТЕМНЫЙ — ТОЛЬКО АНИМИРОВАННЫЕ ИКОНКИ)
-           ========================================================= */
-        .theme-switcher-dock {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 60;
-        }
-
-        .theme-capsule {
-            width: 108px;
-            height: 54px;
-            border-radius: 999px;
-            background: var(--surface-inset);
-            box-shadow: var(--shadow-inset-well), 0 10px 25px rgba(0,0,0,0.18);
-            border: 1px solid var(--white-border);
-            padding: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: relative;
-            cursor: pointer;
-            user-select: none;
-            overflow: hidden;
-            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
-        }
-
-        .theme-capsule:hover {
-            transform: scale(1.05) translateY(-1px);
-        }
-
-        .theme-capsule:active {
-            transform: scale(0.96);
-        }
-
-        /* Объемный 3D-ползунок (сфера-шайба с фаской) */
-        .theme-orb {
-            position: absolute;
-            top: 5px;
-            left: 5px;
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            background: var(--surface-2);
-            box-shadow: 
-                0 6px 14px rgba(0, 0, 0, 0.32),
-                inset 0 2px 2px rgba(255, 255, 255, 0.95),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.25);
-            border: 1px solid var(--white-border);
-            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.45s ease;
-            z-index: 1;
-        }
-
-        [data-theme="dark"] .theme-orb {
-            transform: translateX(54px) rotate(180deg);
-            background: linear-gradient(145deg, #3c424e 0%, #232730 100%);
-            box-shadow: 
-                0 6px 16px rgba(0, 0, 0, 0.75),
-                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.45),
-                inset 0 -2px 4px rgba(0, 0, 0, 0.6);
-        }
-
-        /* Контейнеры иконок солнца и луны внутри капсулы */
-        .theme-icon-slot {
-            width: 42px;
-            height: 42px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            z-index: 2;
-            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
-        }
-
-        /* Анимация солнца */
-        .sun-svg {
-            color: #1a1d24;
-            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.4s ease;
-        }
-        [data-theme="light"] .sun-svg {
-            transform: rotate(0deg) scale(1.1);
-            animation: sunPulse 4s infinite ease-in-out;
-        }
-        [data-theme="dark"] .sun-svg {
-            color: #8e96a4;
-            transform: rotate(-90deg) scale(0.82);
-            opacity: 0.6;
-        }
-
-        /* Анимация луны со звездами */
-        .moon-svg {
-            color: #687180;
-            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.4s ease;
-        }
-        [data-theme="light"] .moon-svg {
-            transform: rotate(45deg) scale(0.82);
-            opacity: 0.65;
-        }
-        [data-theme="dark"] .moon-svg {
-            color: #ffffff;
-            transform: rotate(0deg) scale(1.12);
-            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
-            animation: moonFloat 3.5s infinite ease-in-out;
-        }
-
-        @keyframes sunPulse {
-            0%, 100% { transform: rotate(0deg) scale(1.08); }
-            50% { transform: rotate(18deg) scale(1.16); }
-        }
-
-        @keyframes moonFloat {
-            0%, 100% { transform: rotate(0deg) scale(1.1); }
-            50% { transform: rotate(-10deg) scale(1.18); }
-        }
-
-        /* =========================================================
-           3D-АНИМАЦИЯ ПЕРЕКЛЮЧЕНИЯ ЭКРАНОВ GUI И КАСКАДНЫХ КАРТОЧЕК
-           ========================================================= */
-        .gui-view {
-            display: none;
-            transform-style: preserve-3d;
-        }
-        .gui-view.active {
-            display: block;
-            animation: gui3DEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        @keyframes gui3DEnter {
-            0% {
-                opacity: 0;
-                transform: translateY(24px) rotateX(-6deg) scale(0.97);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0) rotateX(0deg) scale(1);
-            }
-        }
-
-        /* Каскадное появление внутренних блоков */
-        .gui-view.active .stagger-1 { animation: cardPop 0.5s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .gui-view.active .stagger-2 { animation: cardPop 0.5s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .gui-view.active .stagger-3 { animation: cardPop 0.5s 0.19s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .gui-view.active .stagger-4 { animation: cardPop 0.5s 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
-
-        @keyframes cardPop {
-            from {
-                opacity: 0;
-                transform: translateY(18px) scale(0.97);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        /* Анимация перелистывания слайда */
-        .slide-anim {
-            animation: slideFlip 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @keyframes slideFlip {
-            0% { opacity: 0.2; transform: scale(0.96) rotateY(8deg); }
-            100% { opacity: 1; transform: scale(1) rotateY(0deg); }
-        }
-
-        /* Паспортный штамп */
-        .passport-stamp {
-            border: 2px solid var(--text-muted);
-            color: var(--text-primary);
-            transform: rotate(-11deg);
-            font-family: 'Courier New', Courier, monospace;
-            letter-spacing: 0.08em;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(2px);
-        }
-
-        /* Плавающие фоновые световые сферы для глубины */
-        .ambient-orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(70px);
-            pointer-events: none;
-            z-index: 0;
-            transition: transform 0.2s ease-out, background 0.5s ease;
-        }
-
-        /* =========================================================
-           СИСТЕМА АВТОРИЗАЦИИ (3D AUTH GATE) И РЕЖИМ АДМИНА (QUEEDEN)
-           ========================================================= */
-        .auth-shake {
-            animation: authShake3D 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-        }
-        @keyframes authShake3D {
-            10%, 90% { transform: translate3d(-4px, 0, 0) rotateY(-2deg); }
-            20%, 80% { transform: translate3d(6px, 0, 0) rotateY(2deg); }
-            30%, 50%, 70% { transform: translate3d(-8px, 0, 0) rotateY(-3deg); }
-            40%, 60% { transform: translate3d(8px, 0, 0) rotateY(3deg); }
-        }
-
-        .auth-unlock-exit {
-            animation: authUnlock3D 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        @keyframes authUnlock3D {
-            0% { opacity: 1; transform: scale(1) translateZ(0); }
-            40% { opacity: 1; transform: scale(1.03) translateZ(30px); }
-            100% { opacity: 0; transform: scale(0.92) translateY(-30px); visibility: hidden; }
-        }
-
-        /* Подсветка редактируемых полей в режиме админа queeden */
-        body.admin-edit-active [data-editable] {
-            outline: 1.5px dashed var(--text-primary);
-            outline-offset: 4px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.08);
-            cursor: text;
-            transition: outline 0.2s ease, background 0.2s ease;
-        }
-        body.admin-edit-active [data-editable]:hover,
-        body.admin-edit-active [data-editable]:focus {
-            outline: 2px solid var(--text-primary);
-            background: rgba(255, 255, 255, 0.16);
-        }
-
-        /* Кнопки замены фото показываются только в режиме правки админа */
-        .admin-photo-trigger {
-            display: none !important;
-        }
-        body.admin-edit-active .admin-photo-trigger {
-            display: flex !important;
-        }
-
-        /* Выезжающая 3D-панель администратора queeden */
-        .admin-drawer-panel {
-            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-        }
-        .admin-drawer-panel.closed {
-            transform: translateX(120%);
-            opacity: 0;
-            pointer-events: none;
-        }
-    </style>
-</head>
-<body class="min-h-screen bg-3d-grid flex flex-col items-center justify-center p-3 sm:p-6 md:p-10 relative selection:bg-gray-700 selection:text-white">
-
-    <!-- Объемные фоновые световые пятна (реагируют на движение мыши) -->
-    <div id="orb1" class="ambient-orb w-[420px] h-[420px] -top-24 -left-24 opacity-45" style="background: var(--white-detail);"></div>
-    <div id="orb2" class="ambient-orb w-[480px] h-[480px] -bottom-32 -right-24 opacity-30" style="background: var(--text-muted);"></div>
-
-    <!-- Фоновый 3D-водяной знак бюро -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center opacity-[0.045]">
-        <svg class="w-[780px] h-[780px]" style="color: var(--text-primary);" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1">
-            <circle cx="100" cy="100" r="92"/>
-            <circle cx="100" cy="100" r="80" stroke-dasharray="5 5"/>
-            <path d="M100 18 L100 182 M42 74 L158 74"/>
-            <polygon points="100,28 162,100 100,172 38,100"/>
-        </svg>
-    </div>
-
-    <!-- =========================================================
-         ЛЕВЫЙ ВЕРХНИЙ УГОЛ: ОБЪЕМНЫЕ ТРИ ПОЛОСКИ + ВЫЕЗЖАЮЩЕЕ МЕНЮ
-         ========================================================= -->
-    <div id="navZone" class="nav-hover-zone" onmouseleave="closeMenuMobile()">
-        <button id="burgerBtn" onclick="toggleMenuClick()" aria-label="Меню навигации" class="burger-trigger">
-            <span class="burger-line"></span>
-            <span class="burger-line"></span>
-            <span class="burger-line"></span>
-        </button>
-
-        <nav class="nav-drawer">
-            <div class="px-3 pb-3 mb-3 flex items-center justify-between" style="border-bottom: 1px solid var(--dark-border);">
-                <div>
-                    <span class="text-[10px] font-bold uppercase tracking-[0.22em] block" style="color: var(--text-muted);">Навигация RPM</span>
-                    <span class="font-serif text-lg font-bold" style="color: var(--text-primary);">Бюро «Heaven»</span>
-                </div>
-                <span class="w-2.5 h-2.5 rounded-full animate-pulse" style="background: var(--text-primary); box-shadow: 0 0 8px var(--white-detail);"></span>
-            </div>
-
-            <ul class="space-y-2">
-                <!-- Вкладка 1: Главная страница -->
-                <li class="nav-item">
-                    <button onclick="switchTab('home')" data-tab="home" class="nav-btn active w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-left group">
-                        <span class="w-9 h-9 rounded-xl volumetric-btn flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <div class="text-sm font-semibold leading-tight" style="color: var(--text-primary);">Главная страница</div>
-                            <div class="text-[11px]" style="color: var(--text-muted);">Владелец и резиденция</div>
-                        </div>
-                    </button>
-                </li>
-
-                <!-- Вкладка 2: Альбом -->
-                <li class="nav-item">
-                    <button onclick="switchTab('album')" data-tab="album" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-left group">
-                        <span class="w-9 h-9 rounded-xl volumetric-btn flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                                <rect x="3" y="4" width="18" height="16" rx="2"/>
-                                <circle cx="8.5" cy="9.5" r="1.5"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 15l-5-5L5 20"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <div class="text-sm font-semibold leading-tight" style="color: var(--text-primary);">Альбом</div>
-                            <div class="text-[11px]" style="color: var(--text-muted);">Слайды со срока Лидера</div>
-                        </div>
-                    </button>
-                </li>
-
-                <!-- Вкладка 3: Прикрытие -->
-                <li class="nav-item">
-                    <button onclick="switchTab('cover')" data-tab="cover" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-left group">
-                        <span class="w-9 h-9 rounded-xl volumetric-btn flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                                <rect x="3" y="7" width="18" height="13" rx="2"/>
-                                <path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/>
-                                <path d="M3 12h18"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <div class="text-sm font-semibold leading-tight" style="color: var(--text-primary);">Прикрытие</div>
-                            <div class="text-[11px]" style="color: var(--text-muted);">Легенда Русской Мафии</div>
-                        </div>
-                    </button>
-                </li>
-
-                <!-- Вкладка 4: Персонал -->
-                <li class="nav-item">
-                    <button onclick="switchTab('staff')" data-tab="staff" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-left group">
-                        <span class="w-9 h-9 rounded-xl volumetric-btn flex items-center justify-center shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                        </span>
-                        <div>
-                            <div class="text-sm font-semibold leading-tight" style="color: var(--text-primary);">Персонал</div>
-                            <div class="text-[11px]" style="color: var(--text-muted);">Паспорта и личные дела</div>
-                        </div>
-                    </button>
-                </li>
-            </ul>
-
-            <div class="mt-4 pt-3 px-2 flex items-center justify-between text-[11px]" style="border-top: 1px solid var(--dark-border); color: var(--text-muted);">
-                <span>Лидер: <strong style="color: var(--text-primary);">Rpjitel</strong></span>
-                <span class="px-2 py-0.5 rounded volumetric-well font-mono text-[10px]" style="color: var(--text-primary);">RM • 3D GUI</span>
-            </div>
-        </nav>
-    </div>
-
-    <!-- =========================================================
-         ПРАВЫЙ ВЕРХНИЙ УГОЛ: ИНТЕРАКТИВНЫЙ 3D-ПЕРЕКЛЮЧАТЕЛЬ МОТИВА
-         (БЕЗ СЛОВ СВЕТЛЫЙ/ТЕМНЫЙ — ТОЛЬКО АНИМИРОВАННЫЕ ИКОНКИ)
-         ========================================================= -->
-    <div class="theme-switcher-dock flex items-center gap-2.5">
-        <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Переключить визуальный мотив" class="theme-capsule" title="Смена светового мотива">
-            <!-- Объемная 3D-шайба ползунка -->
-            <span class="theme-orb"></span>
-
-            <!-- Иконка светлого мотива (Сияющее солнце с лучами) -->
-            <span class="theme-icon-slot">
-                <svg class="sun-svg w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.25"/>
-                    <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"/>
-                </svg>
-            </span>
-
-            <!-- Иконка темного мотива (Полумесяц со звездами) -->
-            <span class="theme-icon-slot">
-                <svg class="moon-svg w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="currentColor" fill-opacity="0.25"/>
-                    <path d="M17.5 3.5v2M16.5 4.5h2" stroke-width="1.8"/>
-                    <circle cx="20" cy="7.5" r="0.8" fill="currentColor"/>
-                </svg>
-            </span>
-        </button>
-    </div>
-
-    <!-- =========================================================
-         СТАРТОВАЯ 3D-ПАНЕЛЬ АВТОРИЗАЦИИ И РЕГИСТРАЦИИ (AUTH GATE)
-         ========================================================= -->
-    <div id="authGateOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto" style="background: radial-gradient(circle at center, rgba(15,17,22,0.42) 0%, rgba(10,12,16,0.75) 100%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);">
-        
-        <!-- Декоративные 3D-атрибуты мафии на фоне окна входа -->
-        <div class="pointer-events-none fixed inset-0 overflow-hidden opacity-15 flex items-center justify-between px-10">
-            <svg class="w-64 h-64 hidden lg:block" style="color: var(--white-detail);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8">
-                <rect x="3" y="7" width="18" height="13" rx="2"/>
-                <path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/>
-                <path d="M3 12h18"/>
-            </svg>
-            <svg class="w-72 h-72 hidden lg:block" style="color: var(--white-detail);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.8">
-                <path d="M3 13l2-5h14l2 5v5h-2a2 2 0 01-4 0H9a2 2 0 01-4 0H3v-5z"/>
-                <circle cx="7" cy="18" r="1.5"/>
-                <circle cx="17" cy="18" r="1.5"/>
-            </svg>
-        </div>
-
-        <!-- Главная объемная 3D-карточка входа/регистрации -->
-        <div id="authCardBox" class="w-full max-w-md gui-main-shell rounded-[28px] p-6 sm:p-8 relative z-10">
-            <!-- Шапка окна авторизации -->
-            <div class="flex flex-col items-center text-center mb-6">
-                <div class="w-16 h-16 rounded-2xl volumetric-btn-primary flex items-center justify-center mb-4">
-                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/>
-                        <path d="M12 7v10M9 10h6"/>
-                    </svg>
-                </div>
-                <span class="text-[10px] font-bold uppercase tracking-[0.26em]" style="color: var(--text-muted);">Закрытый контур доступа • RPM</span>
-                <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-1" style="color: var(--text-primary);">Похоронное бюро <span class="italic">«Heaven»</span></h2>
-                <p class="text-xs mt-1.5" style="color: var(--text-secondary);">Идентификация сотрудника или гостя резиденции</p>
-            </div>
-
-            <!-- Вдавленный 3D-переключатель вкладок: Вход / Регистрация -->
-            <div class="volumetric-well p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 mb-6">
-                <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider volumetric-btn-primary transition-all">
-                    Вход
-                </button>
-                <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all" style="color: var(--text-muted);">
-                    Регистрация
-                </button>
-            </div>
-
-            <!-- Форма с двумя строками ввода: Никнейм и Пароль -->
-            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
-                <!-- Строка 1: Никнейм -->
-                <div>
-                    <label for="authUsername" class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 ml-1" style="color: var(--text-muted);">
-                        Никнейм пользователя
-                    </label>
-                    <div class="relative flex items-center">
-                        <span class="absolute left-3.5 pointer-events-none" style="color: var(--text-muted);">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                            </svg>
-                        </span>
-                        <input id="authUsername" type="text" required autocomplete="username" placeholder="Введите никнейм..." class="w-full pl-10 pr-4 py-3 rounded-xl volumetric-well text-sm font-medium focus:outline-none" style="color: var(--text-primary);">
-                    </div>
-                </div>
-
-                <!-- Строка 2: Пароль -->
-                <div>
-                    <label for="authPassword" class="block text-[11px] font-bold uppercase tracking-wider mb-1.5 ml-1" style="color: var(--text-muted);">
-                        Пароль доступа
-                    </label>
-                    <div class="relative flex items-center">
-                        <span class="absolute left-3.5 pointer-events-none" style="color: var(--text-muted);">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <rect x="3" y="11" width="18" height="11" rx="2"/>
-                                <path d="M7 11V7a5 5 0 0110 0v4"/>
-                            </svg>
-                        </span>
-                        <input id="authPassword" type="password" required autocomplete="current-password" placeholder="Введите пароль..." class="w-full pl-10 pr-11 py-3 rounded-xl volumetric-well text-sm font-medium focus:outline-none" style="color: var(--text-primary);">
-                        <button type="button" onclick="togglePasswordVisibility()" aria-label="Показать или скрыть пароль" class="absolute right-3 p-1.5 rounded-lg hover:opacity-80 transition-opacity" style="color: var(--text-muted);">
-                            <svg id="eyeIconOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                <circle cx="12" cy="12" r="3"/>
-                            </svg>
-                            <svg id="eyeIconClosed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/>
-                                <line x1="1" y1="1" x2="23" y2="23"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Блок ошибки / статуса -->
-                <div id="authMessageBox" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-semibold text-center volumetric-well" style="color: var(--text-primary);"></div>
-
-                <!-- Кнопка подтверждения -->
-                <button type="submit" id="authSubmitBtn" class="w-full py-3.5 px-5 rounded-xl volumetric-btn-primary text-xs font-bold uppercase tracking-[0.16em] flex items-center justify-center gap-2 mt-2">
-                    <span id="authSubmitText">Войти в систему</span>
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
-                    </svg>
-                </button>
-            </form>
-
+<!-- ... existing code ... -->
             <!-- Нижняя сноска с подсказкой для теста -->
             <div class="mt-6 pt-4 text-center text-[11px] space-y-1" style="border-top: 1px solid var(--dark-border); color: var(--text-muted);">
-                <div>База данных аккаунтов сохраняется локально в браузере</div>
+                <div id="supabaseAuthStatus">Синхронизация с облаком Supabase активна</div>
             </div>
         </div>
     </div>
-
-    <!-- =========================================================
-         ПЛАВАЮЩАЯ 3D-КНОПКА И ВЫЕЗЖАЮЩАЯ АДМИН-ПАНЕЛЬ (ТОЛЬКО ДЛЯ QUEEDEN)
-         ========================================================= -->
-    <div id="adminFloatingDock" class="hidden fixed bottom-6 left-6 z-50 flex flex-col items-start gap-3">
-        <!-- Выезжающая панель управления сайтом -->
-        <div id="adminControlDrawer" class="admin-drawer-panel closed w-[330px] sm:w-[360px] gui-main-shell rounded-3xl p-5 shadow-2xl">
-            <div class="flex items-center justify-between pb-3 mb-3.5" style="border-bottom: 1px solid var(--dark-border);">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-8 h-8 rounded-xl volumetric-btn-primary flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                        </svg>
-                    </span>
-                    <div>
-                        <div class="text-[10px] font-bold uppercase tracking-widest" style="color: var(--text-muted);">Доступ: queeden</div>
-                        <div class="font-serif text-lg font-bold leading-none" style="color: var(--text-primary);">Админ-панель CMS</div>
-                    </div>
-                </div>
-                <button onclick="toggleAdminDrawer()" class="w-8 h-8 rounded-xl volumetric-btn flex items-center justify-center text-xs font-bold">✕</button>
-            </div>
-
-            <div class="space-y-3 text-xs">
-                <!-- Переключатель режима правки текста и фото прямо на сайте -->
-                <div class="volumetric-card-elevated p-3.5 rounded-2xl flex items-center justify-between gap-3">
-                    <div>
-                        <div class="font-bold" style="color: var(--text-primary);">Правка прямо на сайте</div>
-                        <div class="text-[11px]" style="color: var(--text-muted);">Кликните по любому тексту или фото</div>
-                    </div>
-                    <button id="toggleEditModeBtn" onclick="toggleAdminEditMode()" class="px-3.5 py-2 rounded-xl volumetric-btn font-bold text-[11px] shrink-0">
-                        Включить
-                    </button>
-                </div>
-
-                <!-- Быстрые действия по контенту -->
-                <div class="grid grid-cols-2 gap-2.5">
-                    <button onclick="switchTab('album'); toggleAddSlideModal();" class="p-3 rounded-xl volumetric-btn font-semibold text-left flex flex-col gap-1">
-                        <span class="text-sm font-bold" style="color: var(--text-primary);">+ Слайд</span>
-                        <span class="text-[10px]" style="color: var(--text-muted);">В раздел «Альбом»</span>
-                    </button>
-                    <button onclick="switchTab('staff'); toggleAddStaffModal();" class="p-3 rounded-xl volumetric-btn font-semibold text-left flex flex-col gap-1">
-                        <span class="text-sm font-bold" style="color: var(--text-primary);">+ Сотрудник</span>
-                        <span class="text-[10px]" style="color: var(--text-muted);">В раздел «Персонал»</span>
-                    </button>
-                </div>
-
+<!-- ... existing code ... -->
                 <!-- Сохранение и сброс -->
                 <div class="pt-2 space-y-2" style="border-top: 1px solid var(--dark-border);">
                     <button onclick="saveAllAdminChanges()" class="w-full py-3 px-4 rounded-xl volumetric-btn-primary font-bold uppercase tracking-wider flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                         </svg>
-                        <span>Сохранить все изменения</span>
+                        <span>Сохранить в Supabase</span>
+                    </button>
+                    <button onclick="copySupabaseSQLSetup()" class="w-full py-2 px-4 rounded-xl volumetric-btn font-semibold text-[11px]" style="color: var(--text-primary);">
+                        Скопировать SQL для таблиц Supabase
                     </button>
                     <button onclick="resetAdminContent()" class="w-full py-2.5 px-4 rounded-xl volumetric-btn font-semibold text-[11px]" style="color: var(--text-muted);">
                         Сбросить контент к исходному
@@ -946,723 +31,70 @@
                 </div>
             </div>
         </div>
-
-        <!-- Кнопка вызова Админ-панели -->
-        <button onclick="toggleAdminDrawer()" class="volumetric-btn-primary px-4 py-3 rounded-2xl text-xs font-bold uppercase tracking-wider flex items-center gap-2.5 shadow-xl">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                <circle cx="12" cy="12" r="3"/>
-            </svg>
-            <span>Админ-панель (queeden)</span>
-        </button>
-    </div>
-
-    <!-- Всплывающее объемное уведомление (Toast) -->
-    <div id="toastBox" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="volumetric-card-elevated px-5 py-3.5 rounded-2xl flex items-center gap-3 text-sm font-medium" style="color: var(--text-primary);">
-            <span class="w-2.5 h-2.5 rounded-full animate-ping" style="background: var(--text-primary);"></span>
-            <span id="toastText">Уведомление</span>
-        </div>
-    </div>
-
+<!-- ... existing code ... -->
     <!-- =========================================================
-         ГЛАВНАЯ БОЛЬШАЯ 3D GUI-ПАНЕЛЬ
-         ========================================================= -->
-    <main class="w-full max-w-6xl gui-main-shell rounded-[28px] overflow-hidden z-10 mt-16 sm:mt-8">
-        
-        <!-- Верхняя объемная шапка GUI-окна -->
-        <header class="gui-header-bar px-6 sm:px-10 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="flex items-center gap-4 pl-10 sm:pl-12">
-                <!-- Объемный герб-логотип бюро -->
-                <div class="w-12 h-12 rounded-2xl volumetric-btn-primary flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M12 2L4 6v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V6l-8-4z"/>
-                        <path d="M12 7v10M9 10h6"/>
-                    </svg>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-[11px] font-bold tracking-[0.22em] uppercase" style="color: var(--text-muted);">RPM • Официальный портал</span>
-                        <span class="hidden md:inline-block px-2 py-0.5 text-[10px] font-bold rounded-md volumetric-well" style="color: var(--text-primary);">EST. 1998</span>
-                    </div>
-                    <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight" style="color: var(--text-primary);">
-                        <span data-editable="siteTitleMain">Похоронное бюро</span> <span data-editable="siteTitleBrand" class="italic font-semibold" style="color: var(--text-secondary);">«Heaven»</span>
-                    </h1>
-                </div>
-            </div>
-
-            <!-- Правая часть шапки: Владелец + Текущий аккаунт и Выход -->
-            <div class="flex flex-wrap items-center gap-2.5 self-end sm:self-center pr-16 sm:pr-24 lg:pr-12">
-                <div class="text-right hidden xl:block">
-                    <div class="text-[11px]" style="color: var(--text-muted);">Директор и владелец</div>
-                    <div class="text-sm font-semibold" style="color: var(--text-primary);">Джэрри Кобблпот <span style="color: var(--text-muted);" class="font-normal">(Rpjitel)</span></div>
-                </div>
-                <div class="h-8 w-[1px] hidden xl:block" style="background: var(--dark-border);"></div>
-                <div class="px-3.5 py-2 rounded-xl volumetric-well text-xs font-semibold flex items-center gap-2" style="color: var(--text-primary);">
-                    <span class="w-2 h-2 rounded-full" style="background: var(--text-primary);"></span>
-                    <span id="currentTabLabel">Главная страница</span>
-                </div>
-
-                <!-- Плашка авторизованного пользователя + кнопка Выхода -->
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl volumetric-card-elevated text-xs">
-                    <span id="userRoleBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase volumetric-btn-primary">ГОСТЬ</span>
-                    <span id="loggedUserName" class="font-bold" style="color: var(--text-primary);">user</span>
-                    <button onclick="logoutUser()" title="Выйти из аккаунта" class="ml-1 p-1.5 rounded-lg volumetric-btn flex items-center justify-center">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- =========================================================
-             ВКЛАДКА 1: ГЛАВНАЯ СТРАНИЦА (3D GUI)
-             ========================================================= -->
-        <section id="view-home" class="gui-view active p-6 sm:p-10">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-                
-                <!-- 3D-карточка владельца: Джэрри Кобблпот (Rpjitel) -->
-                <div class="lg:col-span-5 volumetric-card tilt-container rounded-2xl p-5 flex flex-col justify-between stagger-1">
-                    <div class="tilt-glare"></div>
-                    <div>
-                        <div class="flex items-center justify-between mb-3.5">
-                            <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--text-muted);">Владелец предприятия</span>
-                            <span class="px-3 py-1 rounded-full text-[11px] font-bold volumetric-btn-primary">Лидер • Rpjitel</span>
-                        </div>
-
-                        <!-- Глубокая 3D-ниша с портретом владельца -->
-                        <div class="relative group rounded-2xl overflow-hidden volumetric-well aspect-[4/4] flex items-center justify-center">
-                            <img id="ownerPhotoImg" src="" alt="Джэрри Кобблпот" class="w-full h-full object-cover hidden">
-                            
-                            <!-- Объемный портрет владельца в плаще и перчатках -->
-                            <div id="ownerPhotoPlaceholder" class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                                <svg class="w-44 h-44 drop-shadow-xl" viewBox="0 0 200 200" fill="none">
-                                    <defs>
-                                        <linearGradient id="coatGrad" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0%" stop-color="#2b303a"/>
-                                            <stop offset="100%" stop-color="#111318"/>
-                                        </linearGradient>
-                                        <linearGradient id="faceGrad" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="#f3f4f6"/>
-                                            <stop offset="100%" stop-color="#cbd5e1"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <circle cx="100" cy="100" r="88" fill="#ffffff" fill-opacity="0.14" stroke="#9ca3af" stroke-width="1.5"/>
-                                    <!-- Кашемировое пальто -->
-                                    <path d="M34 184 C38 140, 65 126, 100 126 C135 126, 162 140, 166 184 Z" fill="url(#coatGrad)"/>
-                                    <!-- Белая рубашка и галстук -->
-                                    <polygon points="100,126 80,164 100,176 120,164" fill="#ffffff"/>
-                                    <polygon points="100,130 94,166 100,174 106,166" fill="#181b20"/>
-                                    <!-- Лацканы -->
-                                    <path d="M72 126 L92 168 L78 174 L60 135 Z" fill="#374151"/>
-                                    <path d="M128 126 L108 168 L122 174 L140 135 Z" fill="#374151"/>
-                                    <!-- Голова с объемной светотенью -->
-                                    <ellipse cx="100" cy="84" rx="25" ry="30" fill="url(#faceGrad)" stroke="#4b5563" stroke-width="1.8"/>
-                                    <path d="M75 78 C75 53, 125 53, 125 78 C122 63, 78 63, 75 78 Z" fill="#181b20"/>
-                                    <path d="M84 79 L95 81 M116 79 L105 81" stroke="#181b20" stroke-width="2.2" stroke-linecap="round"/>
-                                    <circle cx="90" cy="85" r="2" fill="#181b20"/>
-                                    <circle cx="110" cy="85" r="2" fill="#181b20"/>
-                                    <path d="M92 101 Q100 105 108 101" stroke="#374151" stroke-width="1.8" stroke-linecap="round"/>
-                                    <!-- Кожаная перчатка -->
-                                    <path d="M112 156 C118 147, 131 149, 133 158 C135 167, 122 173, 114 168 Z" fill="#111317" stroke="#6b7280" stroke-width="1"/>
-                                </svg>
-                                <span class="mt-2 text-xs font-medium" style="color: var(--text-muted);">Архивный портрет руководителя</span>
-                            </div>
-
-                            <!-- Тактильная кнопка загрузки фото (доступна админу queeden в режиме правки) -->
-                            <label class="admin-photo-trigger absolute bottom-3 right-3 volumetric-btn text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer items-center gap-1.5 z-30">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/>
-                                </svg>
-                                <span>Заменить фото</span>
-                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'ownerPhotoImg', 'ownerPhotoPlaceholder', 'Фото владельца обновлено')">
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 pt-4 flex items-center justify-between" style="border-top: 1px solid var(--dark-border);">
-                        <div>
-                            <h2 data-editable="ownerName" class="font-serif text-2xl font-bold" style="color: var(--text-primary);">Джэрри Кобблпот</h2>
-                            <p data-editable="ownerSubtitle" class="text-xs" style="color: var(--text-muted);">Никнейм: Rpjitel • Основатель бюро</p>
-                        </div>
-                        <div class="w-10 h-10 rounded-full volumetric-btn flex items-center justify-center" title="Подтвержденный статус">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Правая колонка: Объемное фото здания + Описание -->
-                <div class="lg:col-span-7 flex flex-col justify-between gap-6 stagger-2">
-                    
-                    <!-- Карточка здания -->
-                    <div class="volumetric-card tilt-container rounded-2xl p-5">
-                        <div class="tilt-glare"></div>
-                        <div class="flex items-center justify-between mb-3.5">
-                            <span class="text-[11px] font-bold uppercase tracking-widest" style="color: var(--text-muted);">Главный комплекс и резиденция</span>
-                            <span class="text-xs font-medium" style="color: var(--text-secondary);">Центральный округ • Парковка VIP</span>
-                        </div>
-
-                        <div class="relative rounded-2xl overflow-hidden volumetric-well aspect-[16/8.5] flex items-center justify-center">
-                            <img id="buildingPhotoImg" src="" alt="Здание похоронного бюро Heaven" class="w-full h-full object-cover hidden">
-                            
-                            <!-- 3D-иллюстрация резиденции "Heaven" и Черного Бумера -->
-                            <div id="buildingPhotoPlaceholder" class="w-full h-full">
-                                <svg class="w-full h-full object-cover" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice">
-                                    <defs>
-                                        <linearGradient id="sky3d" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="#9aa3b2"/>
-                                            <stop offset="100%" stop-color="#dfe4ec"/>
-                                        </linearGradient>
-                                        <linearGradient id="facade3d" x1="0" y1="0" x2="1" y2="1">
-                                            <stop offset="0%" stop-color="#ffffff"/>
-                                            <stop offset="100%" stop-color="#cbd2dc"/>
-                                        </linearGradient>
-                                        <linearGradient id="carBody3d" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="#374151"/>
-                                            <stop offset="35%" stop-color="#111318"/>
-                                            <stop offset="100%" stop-color="#050608"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <rect width="800" height="420" fill="url(#sky3d)"/>
-                                    <!-- Объемные тени здания -->
-                                    <rect x="138" y="102" width="540" height="245" fill="#1f2937" opacity="0.22"/>
-                                    <rect x="130" y="95" width="540" height="245" fill="url(#facade3d)" stroke="#6b7280" stroke-width="2"/>
-                                    <!-- Фронтон с 3D-карнизом -->
-                                    <polygon points="112,95 400,28 688,95" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>
-                                    <polygon points="145,95 400,44 655,95" fill="#f8fafc" stroke="#9ca3af" stroke-width="1.5"/>
-                                    
-                                    <!-- Вывеска HEAVEN -->
-                                    <rect x="302" y="108" width="196" height="34" rx="5" fill="#181b20" stroke="#ffffff" stroke-width="1.2"/>
-                                    <text x="400" y="130" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="16" letter-spacing="5" font-weight="bold">HEAVEN</text>
-
-                                    <!-- Объемные колонны с тенями -->
-                                    <g>
-                                        <rect x="180" y="150" width="24" height="190" fill="#9ca3af"/>
-                                        <rect x="175" y="150" width="20" height="190" fill="#ffffff"/>
-                                        <rect x="260" y="150" width="24" height="190" fill="#9ca3af"/>
-                                        <rect x="255" y="150" width="20" height="190" fill="#ffffff"/>
-                                        <rect x="528" y="150" width="24" height="190" fill="#9ca3af"/>
-                                        <rect x="523" y="150" width="20" height="190" fill="#ffffff"/>
-                                        <rect x="608" y="150" width="24" height="190" fill="#9ca3af"/>
-                                        <rect x="603" y="150" width="20" height="190" fill="#ffffff"/>
-                                    </g>
-
-                                    <!-- Окна -->
-                                    <g fill="#2d333f" stroke="#4b5563" stroke-width="2">
-                                        <rect x="210" y="165" width="32" height="75" rx="16"/>
-                                        <rect x="210" y="255" width="32" height="65" rx="4"/>
-                                        <rect x="558" y="165" width="32" height="75" rx="16"/>
-                                        <rect x="558" y="255" width="32" height="65" rx="4"/>
-                                    </g>
-
-                                    <!-- Парадный вход и ступени -->
-                                    <rect x="345" y="185" width="110" height="155" fill="#1f242d" stroke="#111318" stroke-width="2"/>
-                                    <line x1="400" y1="185" x2="400" y2="340" stroke="#9ca3af" stroke-width="2"/>
-                                    <rect x="325" y="340" width="150" height="8" fill="#e5e7eb" stroke="#6b7280"/>
-                                    <rect x="315" y="348" width="170" height="8" fill="#cbd5e1" stroke="#6b7280"/>
-
-                                    <!-- Асфальт -->
-                                    <rect x="0" y="356" width="800" height="64" fill="#8e98a8"/>
-                                    <line x1="0" y1="356" x2="800" y2="356" stroke="#475569" stroke-width="2"/>
-
-                                    <!-- ЧЕРНЫЙ БУМЕР (BMW E38) с бликами на кузове -->
-                                    <g transform="translate(460, 314)">
-                                        <ellipse cx="138" cy="55" rx="140" ry="9" fill="#090a0d" opacity="0.55"/>
-                                        <path d="M12 36 L25 22 L72 18 L112 4 L198 4 L236 20 L262 24 L265 44 L10 44 Z" fill="url(#carBody3d)" stroke="#4b5563" stroke-width="1.2"/>
-                                        <!-- Блик по линии кузова -->
-                                        <line x1="25" y1="25" x2="255" y2="25" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.2"/>
-                                        <path d="M78 18 L114 7 L154 7 L154 19 Z" fill="#1e222b"/>
-                                        <path d="M160 7 L195 7 L226 19 L160 19 Z" fill="#1e222b"/>
-                                        <rect x="8" y="27" width="6" height="8" rx="1" fill="#ffffff"/>
-                                        <rect x="14" y="25" width="13" height="5" rx="1" fill="#ffffff"/>
-                                        <circle cx="58" cy="44" r="15" fill="#090a0d" stroke="#6b7280" stroke-width="2"/>
-                                        <circle cx="58" cy="44" r="8" fill="#e5e7eb"/>
-                                        <circle cx="215" cy="44" r="15" fill="#090a0d" stroke="#6b7280" stroke-width="2"/>
-                                        <circle cx="215" cy="44" r="8" fill="#e5e7eb"/>
-                                    </g>
-                                </svg>
-                            </div>
-
-                            <label class="admin-photo-trigger absolute bottom-3 right-3 volumetric-btn text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer items-center gap-1.5 z-30">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/>
-                                </svg>
-                                <span>Заменить фото здания</span>
-                                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'buildingPhotoImg', 'buildingPhotoPlaceholder', 'Фото здания обновлено')">
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Объемная панель краткого описания -->
-                    <div class="volumetric-card-elevated rounded-2xl p-6 flex-1 flex flex-col justify-center">
-                        <div class="flex items-center gap-3 mb-2.5">
-                            <span class="w-7 h-[2.5px] rounded-full" style="background: var(--text-primary);"></span>
-                            <h3 data-editable="homeDescTitle" class="font-serif text-xl font-bold" style="color: var(--text-primary);">Тишина, порядок и безупречный сервис</h3>
-                        </div>
-                        <p data-editable="homeDescP1" class="text-sm leading-relaxed" style="color: var(--text-secondary);">
-                            Похоронное бюро «Heaven» под руководством Джэрри Кобблпота (Rpjitel) — это закрытое элитное агентство ритуальных услуг с безупречной репутацией. Мы обеспечиваем полный цикл деликатного сопровождения: от закрытых траурных церемоний и кремации до предоставления кортежа из тонированных черных седанов представительского класса.
-                        </p>
-                        <p data-editable="homeDescP2" class="text-sm leading-relaxed mt-2.5" style="color: var(--text-muted);">
-                            Наши сотрудники придерживаются строгого классического дресс-кода — длинные кашемировые плащи, черные кожаные перчатки и абсолютная невозмутимость при любых обстоятельствах.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Нижняя 3D-витрина мафийских атрибутов -->
-            <div class="mt-8 pt-6 stagger-3" style="border-top: 1px solid var(--dark-border);">
-                <div class="flex items-center justify-between mb-4">
-                    <span class="text-xs font-bold uppercase tracking-[0.18em]" style="color: var(--text-muted);">3D-витрина атрибутов и экипировки «Heaven»</span>
-                    <span class="text-xs" style="color: var(--text-muted);">Наведите курсор для 3D-осмотра</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                    <!-- Атрибут 1: Черный бумер -->
-                    <div class="volumetric-card tilt-container rounded-2xl p-5 cursor-pointer group">
-                        <div class="tilt-glare"></div>
-                        <div class="w-12 h-12 rounded-xl volumetric-btn flex items-center justify-center mb-3.5 group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path d="M3 13l2-5h14l2 5v5h-2a2 2 0 01-4 0H9a2 2 0 01-4 0H3v-5z"/>
-                                <circle cx="7" cy="18" r="1.5"/>
-                                <circle cx="17" cy="18" r="1.5"/>
-                            </svg>
-                        </div>
-                        <h4 class="font-bold text-sm" style="color: var(--text-primary);">Черный бумер (E38)</h4>
-                        <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">Тонированный представительский седан для сопровождения кортежей и ночных выездов.</p>
-                    </div>
-
-                    <!-- Атрибут 2: Дипломаты и наличные -->
-                    <div class="volumetric-card tilt-container rounded-2xl p-5 cursor-pointer group">
-                        <div class="tilt-glare"></div>
-                        <div class="w-12 h-12 rounded-xl volumetric-btn flex items-center justify-center mb-3.5 group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <rect x="3" y="7" width="18" height="13" rx="2"/>
-                                <path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/>
-                                <path d="M9 13h6"/>
-                            </svg>
-                        </div>
-                        <h4 class="font-bold text-sm" style="color: var(--text-primary);">Дипломаты и касса</h4>
-                        <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">Бронированные кейсы с закрытой документацией и пачками наличных средств.</p>
-                    </div>
-
-                    <!-- Атрибут 3: Кожаные перчатки и плащи -->
-                    <div class="volumetric-card tilt-container rounded-2xl p-5 cursor-pointer group">
-                        <div class="tilt-glare"></div>
-                        <div class="w-12 h-12 rounded-xl volumetric-btn flex items-center justify-center mb-3.5 group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11V6a1.5 1.5 0 013 0v4m0-5a1.5 1.5 0 013 0v5m0-4a1.5 1.5 0 013 0v5m0-3a1.5 1.5 0 013 0v5a6 6 0 01-6 6h-2a6 6 0 01-6-6v-3a1.5 1.5 0 013 0"/>
-                            </svg>
-                        </div>
-                        <h4 class="font-bold text-sm" style="color: var(--text-primary);">Плащи и перчатки</h4>
-                        <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">Длинные темные кашемировые пальто и черные кожаные перчатки — никаких лишних следов.</p>
-                    </div>
-
-                    <!-- Атрибут 4: Классический арсенал -->
-                    <div class="volumetric-card tilt-container rounded-2xl p-5 cursor-pointer group">
-                        <div class="tilt-glare"></div>
-                        <div class="w-12 h-12 rounded-xl volumetric-btn flex items-center justify-center mb-3.5 group-hover:scale-110 transition-transform">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8h16l2 3h-5l-1 3H9l-1 5H4l2-8H3V8z"/>
-                            </svg>
-                        </div>
-                        <h4 class="font-bold text-sm" style="color: var(--text-primary);">Личный аргумент</h4>
-                        <p class="text-xs mt-1.5 leading-relaxed" style="color: var(--text-muted);">Классические вороненые пистолеты ТТ и ПМ в скрытых кобурах под полами плаща.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- =========================================================
-             ВКЛАДКА 2: АЛЬБОМ (СЛАЙДЕР СО СРОКА ЛИДЕРА)
-             ========================================================= -->
-        <section id="view-album" class="gui-view p-6 sm:p-10">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 stagger-1">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-[0.2em]" style="color: var(--text-muted);">Фотоархив резиденции</span>
-                    <h2 data-editable="albumHeading" class="font-serif text-2xl sm:text-3xl font-bold" style="color: var(--text-primary);">Хроника срока Лидера — Джэрри Кобблпот</h2>
-                </div>
-                <div class="admin-only-control hidden flex items-center gap-2 self-start sm:self-auto">
-                    <button onclick="toggleAddSlideModal()" class="volumetric-btn-primary px-4 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2">
-                        <span>+ Добавить снимок</span>
-                    </button>
-                    <button onclick="deleteCurrentSlide()" class="volumetric-btn px-3.5 py-2.5 rounded-xl text-xs font-semibold" title="Удалить текущий слайд">
-                        Удалить кадр
-                    </button>
-                </div>
-            </div>
-
-            <!-- Главный объемный блок слайдера -->
-            <div class="volumetric-card rounded-2xl p-5 sm:p-6 stagger-2">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                    
-                    <!-- Изображение слайда в глубокой 3D-нише -->
-                    <div class="lg:col-span-8 relative rounded-2xl overflow-hidden volumetric-well aspect-[16/9]">
-                        <div id="slideVisualContainer" class="w-full h-full flex items-center justify-center">
-                            <!-- Рендерится через JS -->
-                        </div>
-
-                        <!-- Счетчик слайдов -->
-                        <div class="absolute top-3.5 left-3.5 volumetric-btn px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold">
-                            КАДР <span id="slideCounter">01 / 04</span>
-                        </div>
-
-                        <!-- Кнопки замены фото текущего слайда для админа queeden -->
-                        <div class="admin-photo-trigger absolute bottom-3.5 right-3.5 items-center gap-2 z-30">
-                            <label class="volumetric-btn text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
-                                <span>Файл фото</span>
-                                <input type="file" accept="image/*" class="hidden" onchange="replaceCurrentSlideImage(event)">
-                            </label>
-                            <button type="button" onclick="promptSlideImageUrl()" class="volumetric-btn text-xs font-semibold px-3 py-2 rounded-xl">
-                                URL
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Правая колонка слайдера: описание, навигация и точки -->
-                    <div class="lg:col-span-4 flex flex-col justify-between gap-5">
-                        <div>
-                            <span id="slideDateBadge" class="inline-block px-3 py-1 rounded-xl text-[11px] font-bold volumetric-well mb-3" style="color: var(--text-muted);">
-                                Архив №01 • Срок Rpjitel
-                            </span>
-                            <h3 id="slideTitle" data-editable="activeSlideTitle" oninput="updateCurrentSlideField('title', this.innerText)" class="font-serif text-2xl font-bold leading-snug mb-2.5" style="color: var(--text-primary);">
-                                Заголовок кадра
-                            </h3>
-                            <p id="slideDesc" data-editable="activeSlideDesc" oninput="updateCurrentSlideField('desc', this.innerText)" class="text-sm leading-relaxed" style="color: var(--text-secondary);">
-                                Описание кадра со срока лидера.
-                            </p>
-                        </div>
-
-                        <div class="space-y-4 pt-4" style="border-top: 1px solid var(--dark-border);">
-                            <div id="slideDots" class="flex items-center justify-center gap-2"></div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <button type="button" onclick="prevSlide()" class="py-3 px-4 rounded-xl volumetric-btn text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
-                                    <span>← Назад</span>
-                                </button>
-                                <button type="button" onclick="nextSlide()" class="py-3 px-4 rounded-xl volumetric-btn-primary text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5">
-                                    <span>Вперед →</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Форма добавления своего слайда -->
-            <div id="addSlideForm" class="hidden mt-5 volumetric-card-elevated rounded-2xl p-5">
-                <h4 class="font-serif text-lg font-bold mb-3" style="color: var(--text-primary);">Добавить новую фотографию со срока в альбом</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <input type="text" id="newSlideTitle" placeholder="Название события..." class="px-4 py-2.5 rounded-xl volumetric-well text-sm focus:outline-none" style="color: var(--text-primary);">
-                    <input type="text" id="newSlideDesc" placeholder="Краткое описание ситуации..." class="px-4 py-2.5 rounded-xl volumetric-well text-sm focus:outline-none" style="color: var(--text-primary);">
-                    <div class="flex items-center gap-2">
-                        <label class="flex-1 px-3.5 py-2.5 rounded-xl volumetric-btn text-xs font-semibold cursor-pointer text-center truncate">
-                            <span id="newSlideFileName">Выбрать фото...</span>
-                            <input type="file" id="newSlideFile" accept="image/*" class="hidden" onchange="previewNewSlideFile(event)">
-                        </label>
-                        <button onclick="saveNewSlide()" class="px-4 py-2.5 rounded-xl volumetric-btn-primary text-xs font-bold">Сохранить</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- =========================================================
-             ВКЛАДКА 3: ПРИКРЫТИЕ (ЛЕГЕНДА РУССКОЙ МАФИИ)
-             ========================================================= -->
-        <section id="view-cover" class="gui-view p-6 sm:p-10">
-            <div class="max-w-4xl mx-auto">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between pb-5 mb-6 gap-4 stagger-1" style="border-bottom: 1px solid var(--dark-border);">
-                    <div>
-                        <span class="text-xs font-bold uppercase tracking-[0.22em]" style="color: var(--text-muted);">Конфиденциальный регламент • Срок Rpjitel</span>
-                        <h2 class="font-serif text-3xl font-bold mt-1" style="color: var(--text-primary);">Прикрытие Русской Мафии: Бюро «Heaven»</h2>
-                    </div>
-                    <div class="px-3.5 py-1.5 rounded-xl volumetric-well text-xs font-mono font-bold" style="color: var(--text-primary);">
-                        СТАТУС: ОФИЦИАЛЬНОЕ ПРИКРЫТИЕ
-                    </div>
-                </div>
-
-                <!-- Две объемные 3D-карточки: Легальный фасад и Теневой контур -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 stagger-2">
-                    <!-- Легальная деятельность -->
-                    <div class="volumetric-card tilt-container rounded-2xl p-6">
-                        <div class="tilt-glare"></div>
-                        <div class="flex items-center gap-3 mb-4">
-                            <span class="w-10 h-10 rounded-xl volumetric-btn flex items-center justify-center font-serif font-bold text-lg">I</span>
-                            <h3 data-editable="coverCol1Title" class="font-serif text-xl font-bold" style="color: var(--text-primary);">Официальный фасад</h3>
-                        </div>
-                        <p data-editable="coverCol1Text" class="text-sm leading-relaxed mb-3" style="color: var(--text-secondary);">
-                            Для государственных структур, налоговой инспекции и жителей штата Похоронное бюро «Heaven» — это престижное ритуальное агентство полного цикла, основанное меценатом и предпринимателем Джэрри Кобблпотом (Rpjitel).
-                        </p>
-                        <ul data-editable="coverCol1List" class="space-y-2.5 text-xs" style="color: var(--text-secondary);">
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
-                                <span>Организация закрытых VIP-церемоний прощания и элитная кремация.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
-                                <span>Изготовление мраморных мемориалов и гробов из ценных пород дерева.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
-                                <span>Аренда траурного кортежа из черных представительских седанов.</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Теневая деятельность (Русская Мафия) -->
-                    <div class="volumetric-card-elevated tilt-container rounded-2xl p-6">
-                        <div class="tilt-glare"></div>
-                        <div class="flex items-center gap-3 mb-4">
-                            <span class="w-10 h-10 rounded-xl volumetric-btn-primary flex items-center justify-center font-serif font-bold text-lg">II</span>
-                            <h3 data-editable="coverCol2Title" class="font-serif text-xl font-bold" style="color: var(--text-primary);">Теневой контур организации</h3>
-                        </div>
-                        <p data-editable="coverCol2Text" class="text-sm leading-relaxed mb-3" style="color: var(--text-secondary);">
-                            Под вывеской тихого ритуального дома функционирует штаб Русской Мафии. Специфика похоронного бизнеса обеспечивает неприкосновенность грузов и абсолютную конфиденциальность встреч.
-                        </p>
-                        <ul data-editable="coverCol2List" class="space-y-2.5 text-xs" style="color: var(--text-secondary);">
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
-                                <span>Легализация капитала через фиктивные договоры на элитные погребения.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
-                                <span>Транспортировка дипломатов с наличными и арсенала в закрытых гробах и багажниках черных бумеров.</span>
-                            </li>
-                            <li class="flex items-start gap-2.5">
-                                <span class="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style="background: var(--text-primary);"></span>
-                                <span>Проведение закрытых «сходок» в подземном крематории и кабинете директора.</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Кодекс и дресс-код -->
-                <div class="volumetric-card rounded-2xl p-6 stagger-3">
-                    <h4 data-editable="coverCharterTitle" class="font-serif text-lg font-bold mb-2.5" style="color: var(--text-primary);">Внутренний устав и внешний облик сотрудников</h4>
-                    <p data-editable="coverCharterText" class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">
-                        Каждый член организации, числящийся в штате «Heaven», обязан поддерживать легенду. При выезде на деловые переговоры или сопровождение груза используются исключительно автомобили темных оттенков (предпочтительно черный BMW 7-series E38), длинные темные кашемировые плащи, строгие костюмы и черные кожаные перчатки, исключающие оставление отпечатков. Любые вопросы решаются тихо, хладнокровно и без лишних свидетелей.
-                    </p>
-                    <div class="flex flex-wrap items-center justify-between gap-4 pt-4 text-xs" style="border-top: 1px solid var(--dark-border); color: var(--text-muted);">
-                        <span>Утверждено директором бюро: <strong style="color: var(--text-primary);">Джэрри Кобблпот (Rpjitel)</strong></span>
-                        <span class="font-mono">ДОКУМЕНТ № RM-777-HEAVEN</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- =========================================================
-             ВКЛАДКА 4: ПЕРСОНАЛ (ВЕРТИКАЛЬНЫЙ СКРОЛЛ + ПАСПОРТА)
-             ========================================================= -->
-        <section id="view-staff" class="gui-view p-6 sm:p-10">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 stagger-1">
-                <div>
-                    <span class="text-xs font-bold uppercase tracking-[0.2em]" style="color: var(--text-muted);">Архив отдела кадров • Личные дела</span>
-                    <h2 data-editable="staffHeading" class="font-serif text-2xl sm:text-3xl font-bold" style="color: var(--text-primary);">Руководство и персонал бюро «Heaven»</h2>
-                </div>
-                <div class="flex items-center gap-2.5">
-                    <button onclick="toggleAddStaffModal()" class="admin-only-control hidden volumetric-btn-primary px-4 py-2 rounded-xl text-xs font-bold">
-                        + Добавить сотрудника
-                    </button>
-                    <span class="text-xs font-semibold volumetric-well px-3.5 py-2 rounded-xl" style="color: var(--text-primary);">
-                        Листайте вниз
-                    </span>
-                </div>
-            </div>
-
-            <!-- Форма добавления нового сотрудника (для админа queeden) -->
-            <div id="addStaffForm" class="hidden mb-5 volumetric-card-elevated rounded-2xl p-5">
-                <h4 class="font-serif text-lg font-bold mb-3" style="color: var(--text-primary);">Новое личное дело сотрудника</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <input type="text" id="newStaffName" placeholder="Имя и фамилия..." class="px-3.5 py-2.5 rounded-xl volumetric-well text-xs focus:outline-none" style="color: var(--text-primary);">
-                    <input type="text" id="newStaffRole" placeholder="Должность в бюро..." class="px-3.5 py-2.5 rounded-xl volumetric-well text-xs focus:outline-none" style="color: var(--text-primary);">
-                    <input type="text" id="newStaffStatus" placeholder="Статус (напр. Охрана)..." class="px-3.5 py-2.5 rounded-xl volumetric-well text-xs focus:outline-none" style="color: var(--text-primary);">
-                    <input type="text" id="newStaffDesc" placeholder="Краткое досье..." class="px-3.5 py-2.5 rounded-xl volumetric-well text-xs focus:outline-none" style="color: var(--text-primary);">
-                </div>
-                <div class="mt-3 flex justify-end gap-2">
-                    <button onclick="toggleAddStaffModal()" class="px-4 py-2 rounded-xl volumetric-btn text-xs font-semibold">Отмена</button>
-                    <button onclick="saveNewStaff()" class="px-4 py-2 rounded-xl volumetric-btn-primary text-xs font-bold">Создать досье</button>
-                </div>
-            </div>
-
-            <!-- Прокручиваемый контейнер со списком сотрудников -->
-            <div id="staffScrollList" class="max-h-[540px] overflow-y-auto pr-2 space-y-4 stagger-2">
-                <!-- Рендерится через JS -->
-            </div>
-        </section>
-
-        <!-- Нижний объемный колонтитул GUI-панели -->
-        <footer class="gui-header-bar px-6 sm:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between text-xs gap-2" style="color: var(--text-muted);">
-            <div>RPM • Похоронное бюро «Heaven» — Все права защищены</div>
-            <div class="flex items-center gap-4">
-                <span>Лидер организации: <strong style="color: var(--text-primary);">Джэрри Кобблпот (Rpjitel)</strong></span>
-            </div>
-        </footer>
-    </main>
-
-    <!-- =========================================================
-         JAVASCRIPT ЛОГИКА (ТЕМЫ, 3D-TILT, ПАРАЛЛАКС, СЛАЙДЕР, ПЕРСОНАЛ)
+         JAVASCRIPT ЛОГИКА (SUPABASE CLOUD, ТЕМЫ, 3D-TILT, СЛАЙДЕР, ПЕРСОНАЛ)
          ========================================================= -->
     <script>
         // ---------------------------------------------------------
-        // 3. НАВИГАЦИЯ ПО ВКЛАДКАМ И ОБРАБОТКА ИЗОБРАЖЕНИЙ
+        // 1. КОНФИГУРАЦИЯ И ПОДКЛЮЧЕНИЕ SUPABASE
+        // ---------------------------------------------------------
+        const SUPABASE_URL = 'https://xshzhnjhlmljpsuzsxbb.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_ZJNvlbZ5UiiYTvfW88bnpg_jmrbxIq7';
+
+        let supabaseClient = null;
+        let supabaseOnline = false;
+
+        try {
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        } catch (err) {
+            console.warn('Ошибка инициализации Supabase SDK:', err);
+        }
+
+        // SQL-инструкция на случай, если таблицы еще не созданы в Supabase SQL Editor
+        const SUPABASE_SETUP_SQL = `
+create table if not exists public.heaven_users (
+  username text primary key,
+  display_name text not null,
+  password text not null,
+  role text not null default 'member',
+  created_at timestamptz default now()
+);
+
+create table if not exists public.heaven_cms (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz default now()
+);
+
+alter table public.heaven_users enable row level security;
+alter table public.heaven_cms enable row level security;
+
+drop policy if exists "heaven_users_all" on public.heaven_users;
+create policy "heaven_users_all" on public.heaven_users for all using (true) with check (true);
+
+drop policy if exists "heaven_cms_all" on public.heaven_cms;
+create policy "heaven_cms_all" on public.heaven_cms for all using (true) with check (true);
+        `.trim();
+
+        function copySupabaseSQLSetup() {
+            navigator.clipboard.writeText(SUPABASE_SETUP_SQL).then(() => {
+                showToast('SQL-скрипт скопирован! Вставьте его в SQL Editor в Supabase');
+            }).catch(() => {
+                showToast('Откройте консоль (F12), чтобы скопировать SQL');
+                console.log(SUPABASE_SETUP_SQL);
+            });
+        }
+
+        // ---------------------------------------------------------
+        // 2. НАВИГАЦИЯ ПО ВКЛАДКАМ, ТЕМЫ И ОБРАБОТКА ИЗОБРАЖЕНИЙ
         // ---------------------------------------------------------
         const THEME_STORAGE_KEY = 'heaven_rpm_theme';
-        const tabNames = {
-            home: 'Главная страница',
-            album: 'Альбом',
-            cover: 'Прикрытие',
-            staff: 'Персонал'
-        };
-
-        function applyTheme(theme) {
-            const validTheme = theme === 'dark' ? 'dark' : 'light';
-            document.documentElement.setAttribute('data-theme', validTheme);
-            try {
-                localStorage.setItem(THEME_STORAGE_KEY, validTheme);
-            } catch (e) {}
-        }
-
-        function toggleTheme() {
-            const current = document.documentElement.getAttribute('data-theme') || 'light';
-            const next = current === 'light' ? 'dark' : 'light';
-            applyTheme(next);
-            showToast(next === 'dark' ? 'Активирован темный мотив' : 'Активирован светлый мотив');
-        }
-
-        (function initSavedTheme() {
-            try {
-                const saved = localStorage.getItem(THEME_STORAGE_KEY);
-                if (saved) applyTheme(saved);
-            } catch (e) {}
-        })();
-
-        function init3DTilt() {
-            document.querySelectorAll('.tilt-container').forEach(card => {
-                if (card.dataset.tiltBound === 'true') return;
-                card.dataset.tiltBound = 'true';
-
-                card.addEventListener('mousemove', (e) => {
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left;
-                    const y = e.clientY - rect.top;
-                    const mx = (x / rect.width) * 100;
-                    const my = (y / rect.height) * 100;
-                    const rotateY = ((x / rect.width) - 0.5) * 9;
-                    const rotateX = ((0.5 - (y / rect.height))) * 9;
-
-                    card.style.setProperty('--mx', `${mx}%`);
-                    card.style.setProperty('--my', `${my}%`);
-                    card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
-                });
-
-                card.addEventListener('mouseleave', () => {
-                    card.style.transform = '';
-                });
-            });
-        }
-
-        document.addEventListener('mousemove', (e) => {
-            const orb1 = document.getElementById('orb1');
-            const orb2 = document.getElementById('orb2');
-            const nx = (e.clientX / window.innerWidth) - 0.5;
-            const ny = (e.clientY / window.innerHeight) - 0.5;
-            if (orb1) orb1.style.transform = `translate(${(nx * 36).toFixed(1)}px, ${(ny * 36).toFixed(1)}px)`;
-            if (orb2) orb2.style.transform = `translate(${(-nx * 44).toFixed(1)}px, ${(-ny * 44).toFixed(1)}px)`;
-        });
-
-        function switchTab(tabId) {
-            document.querySelectorAll('.gui-view').forEach(view => {
-                view.classList.remove('active');
-            });
-
-            const targetView = document.getElementById(`view-${tabId}`);
-            if (targetView) {
-                targetView.classList.add('active');
-            }
-
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabId) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
-            });
-
-            document.getElementById('currentTabLabel').textContent = tabNames[tabId] || 'Главная страница';
-            document.getElementById('navZone').classList.remove('menu-open');
-            init3DTilt();
-        }
-
-        function toggleMenuClick() {
-            document.getElementById('navZone').classList.toggle('menu-open');
-        }
-
-        function closeMenuMobile() {
-            document.getElementById('navZone').classList.remove('menu-open');
-        }
-
-        function showToast(message) {
-            const box = document.getElementById('toastBox');
-            const text = document.getElementById('toastText');
-            text.textContent = message;
-            box.classList.remove('translate-y-24', 'opacity-0');
-            setTimeout(() => {
-                box.classList.add('translate-y-24', 'opacity-0');
-            }, 3000);
-        }
-
-        // Сжатие изображений через Canvas для надежного сохранения в localStorage
-        function compressImageFile(file, maxWidth = 960, quality = 0.82) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = new Image();
-                    img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = () => resolve(e.target.result);
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function handleImageUpload(event, imgId, placeholderId, successMsg) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const compressedDataUrl = await compressImageFile(file, 900, 0.82);
-            const img = document.getElementById(imgId);
-            const placeholder = document.getElementById(placeholderId);
-            if (img) {
-                img.src = compressedDataUrl;
-                img.classList.remove('hidden');
-            }
-            if (placeholder) {
-                placeholder.classList.add('hidden');
-            }
-            if (imgId.startsWith('img-')) {
-                const staffId = imgId.replace('img-', '');
-                const member = staffMembers.find(m => m.id === staffId);
-                if (member) member.photoUrl = compressedDataUrl;
-            }
-            saveAllAdminChanges(true);
-            showToast(successMsg);
-        }
-
+<!-- ... existing code ... -->
         // ---------------------------------------------------------
-        // 4. СИСТЕМА РЕГИСТРАЦИИ, АВТОРИЗАЦИИ И АДМИН-ПАНЕЛЬ (QUEEDEN)
+        // 3. СИСТЕМА РЕГИСТРАЦИИ, АВТОРИЗАЦИИ И АДМИН-ПАНЕЛЬ (QUEEDEN + SUPABASE)
         // ---------------------------------------------------------
         const USERS_STORAGE_KEY = 'heaven_rpm_users_db';
         const SESSION_STORAGE_KEY = 'heaven_rpm_active_session';
@@ -1674,7 +106,7 @@
         let currentUser = null;
         let isAdminEditMode = false;
 
-        // Надёжное хранилище IndexedDB для крупных фото, слайдов, персонала и текстов
+        // Надёжное локальное хранилище IndexedDB (резервный кэш для офлайн-режима)
         function openCMSDatabase() {
             return new Promise((resolve, reject) => {
                 if (!('indexedDB' in window)) {
@@ -1698,6 +130,26 @@
         }
 
         async function writeCMSPayload(payload) {
+            // 1. Сохраняем в облако Supabase
+            if (supabaseClient) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('heaven_cms')
+                        .upsert(
+                            { id: 'main', payload: payload, updated_at: new Date().toISOString() },
+                            { onConflict: 'id' }
+                        );
+                    if (!error) {
+                        supabaseOnline = true;
+                    } else {
+                        console.warn('Supabase CMS upsert error:', error.message);
+                    }
+                } catch (err) {
+                    console.warn('Supabase CMS network error:', err);
+                }
+            }
+
+            // 2. Дублируем в локальный кэш (localStorage + IndexedDB)
             try {
                 localStorage.setItem(CMS_CONTENT_KEY, JSON.stringify(payload));
             } catch (e) {}
@@ -1718,6 +170,29 @@
         }
 
         async function readCMSPayload() {
+            // 1. Сначала пробуем загрузить актуальные данные из облака Supabase
+            if (supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('heaven_cms')
+                        .select('payload')
+                        .eq('id', 'main')
+                        .maybeSingle();
+
+                    if (!error) {
+                        supabaseOnline = true;
+                        if (data && data.payload) {
+                            return data.payload;
+                        }
+                    } else {
+                        console.warn('Supabase CMS select error:', error.message);
+                    }
+                } catch (err) {
+                    console.warn('Supabase CMS fetch error:', err);
+                }
+            }
+
+            // 2. Если в облаке пусто или нет сети — читаем из IndexedDB / localStorage
             try {
                 const db = await openCMSDatabase();
                 if (db) {
@@ -1741,6 +216,11 @@
         }
 
         async function clearCMSPayload() {
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('heaven_cms').delete().eq('id', 'main');
+                } catch (e) {}
+            }
             try {
                 localStorage.removeItem(CMS_CONTENT_KEY);
             } catch (e) {}
@@ -1757,7 +237,7 @@
             } catch (e) {}
         }
 
-        // Получение базы пользователей
+        // Получение локального кэша пользователей
         function getUsersDB() {
             try {
                 return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY)) || {};
@@ -1765,59 +245,12 @@
                 return {};
             }
         }
-
-        function switchAuthMode(mode) {
-            authMode = mode;
-            const loginBtn = document.getElementById('authTabLogin');
-            const regBtn = document.getElementById('authTabRegister');
-            const submitText = document.getElementById('authSubmitText');
-            const msgBox = document.getElementById('authMessageBox');
-            msgBox.classList.add('hidden');
-
-            if (mode === 'login') {
-                loginBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider volumetric-btn-primary transition-all';
-                loginBtn.style.color = '';
-                regBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all';
-                regBtn.style.color = 'var(--text-muted)';
-                submitText.textContent = 'Войти в систему';
-            } else {
-                regBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider volumetric-btn-primary transition-all';
-                regBtn.style.color = '';
-                loginBtn.className = 'py-2.5 px-4 rounded-xl text-xs font-bold uppercase tracking-wider transition-all';
-                loginBtn.style.color = 'var(--text-muted)';
-                submitText.textContent = 'Зарегистрироваться и войти';
-            }
-        }
-
-        function togglePasswordVisibility() {
-            const input = document.getElementById('authPassword');
-            const eyeOpen = document.getElementById('eyeIconOpen');
-            const eyeClosed = document.getElementById('eyeIconClosed');
-            if (input.type === 'password') {
-                input.type = 'text';
-                eyeOpen.classList.add('hidden');
-                eyeClosed.classList.remove('hidden');
-            } else {
-                input.type = 'password';
-                eyeOpen.classList.remove('hidden');
-                eyeClosed.classList.add('hidden');
-            }
-        }
-
-        function showAuthError(msg) {
-            const box = document.getElementById('authMessageBox');
-            const card = document.getElementById('authCardBox');
-            box.textContent = msg;
-            box.classList.remove('hidden');
-            card.classList.remove('auth-shake');
-            void card.offsetWidth;
-            card.classList.add('auth-shake');
-        }
-
-        function handleAuthSubmit(e) {
+<!-- ... existing code ... -->
+        async function handleAuthSubmit(e) {
             e.preventDefault();
             const rawUser = document.getElementById('authUsername').value.trim();
             const password = document.getElementById('authPassword').value.trim();
+            const submitBtn = document.getElementById('authSubmitBtn');
 
             if (!rawUser || !password) {
                 showAuthError('Заполните никнейм и пароль.');
@@ -1826,273 +259,111 @@
 
             const usernameKey = rawUser.toLowerCase();
             const db = getUsersDB();
-
-            if (authMode === 'register') {
-                if (db[usernameKey]) {
-                    showAuthError('Этот никнейм уже зарегистрирован. Переключитесь на вкладку «Вход».');
-                    return;
-                }
-                if (password.length < 3) {
-                    showAuthError('Пароль должен содержать минимум 3 символа.');
-                    return;
-                }
-                const role = usernameKey === 'queeden' ? 'admin' : 'member';
-                db[usernameKey] = {
-                    displayName: rawUser,
-                    password: password,
-                    role: role
-                };
-                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(db));
-                completeLogin(db[usernameKey].displayName, role);
-            } else {
-                const account = db[usernameKey];
-                if (!account) {
-                    // Поддержка входа под queeden со стандартным паролем admin123, если еще не зарегистрирован
-                    if (usernameKey === 'queeden' && password === 'admin123') {
-                        completeLogin('queeden', 'admin');
-                        return;
-                    }
-                    showAuthError('Пользователь не найден. Зарегистрируйте аккаунт во вкладке «Регистрация».');
-                    return;
-                }
-                if (account.password !== password) {
-                    showAuthError('Неверный пароль доступа.');
-                    return;
-                }
-                const role = usernameKey === 'queeden' ? 'admin' : (account.role || 'member');
-                completeLogin(account.displayName || rawUser, role);
-            }
-        }
-
-        function completeLogin(displayName, role) {
-            currentUser = { username: displayName, role: role };
-            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(currentUser));
-            applyUserSessionUI();
-
-            const overlay = document.getElementById('authGateOverlay');
-            overlay.classList.add('auth-unlock-exit');
-            setTimeout(() => {
-                overlay.classList.add('hidden');
-                overlay.classList.remove('auth-unlock-exit');
-                showToast(role === 'admin' ? `Добро пожаловать, Администратор ${displayName}` : `Доступ разрешен: ${displayName}`);
-            }, 600);
-        }
-        async function replaceCurrentSlideImage(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const compressed = await compressImageFile(file, 1100, 0.86);
-            albumSlides[currentSlideIndex].imageUrl = compressed;
-            renderSlide();
-            await saveAllAdminChanges(true);
-            showToast('Фотография текущего слайда сохранена');
-        }
-
-        async function promptSlideImageUrl() {
-            const currentUrl = albumSlides[currentSlideIndex].imageUrl || '';
-            const url = window.prompt('Вставьте прямую ссылку (URL) на изображение для этого слайда:', currentUrl.startsWith('http') ? currentUrl : '');
-            if (url !== null && url.trim() !== '') {
-                albumSlides[currentSlideIndex].imageUrl = url.trim();
-                renderSlide();
-                await saveAllAdminChanges(true);
-                showToast('Ссылка на фото слайда сохранена');
-            }
-        }
-
-        function logoutUser() {
-            localStorage.removeItem(SESSION_STORAGE_KEY);
-            currentUser = null;
-            isAdminEditMode = false;
-            document.body.classList.remove('admin-edit-active');
-            document.getElementById('adminFloatingDock').classList.add('hidden');
-            document.getElementById('adminControlDrawer').classList.add('closed');
-            document.querySelectorAll('.admin-only-control').forEach(el => el.classList.add('hidden'));
-            document.getElementById('authUsername').value = '';
-            document.getElementById('authPassword').value = '';
-            document.getElementById('authMessageBox').classList.add('hidden');
-            document.getElementById('authGateOverlay').classList.remove('hidden');
-            showToast('Вы вышли из аккаунта');
-        }
-
-        function applyUserSessionUI() {
-            if (!currentUser) return;
-            const nameEl = document.getElementById('loggedUserName');
-            const roleBadge = document.getElementById('userRoleBadge');
-            const adminDock = document.getElementById('adminFloatingDock');
-
-            if (nameEl) nameEl.textContent = currentUser.username;
-
-            const isAdmin = currentUser.role === 'admin' || currentUser.username.toLowerCase() === 'queeden';
-            if (roleBadge) {
-                roleBadge.textContent = isAdmin ? '★ АДМИН' : 'УЧАСТНИК';
-            }
-
-            if (isAdmin) {
-                adminDock.classList.remove('hidden');
-                document.querySelectorAll('.admin-only-control').forEach(el => el.classList.remove('hidden'));
-            } else {
-                adminDock.classList.add('hidden');
-                document.querySelectorAll('.admin-only-control').forEach(el => el.classList.add('hidden'));
-            }
-
-            setEditableAttributes(isAdmin && isAdminEditMode);
-        }
-
-        function setEditableAttributes(enabled) {
-            document.querySelectorAll('[data-editable]').forEach(el => {
-                if (enabled) {
-                    el.setAttribute('contenteditable', 'true');
-                } else {
-                    el.removeAttribute('contenteditable');
-                }
-            });
-        }
-
-        function toggleAdminDrawer() {
-            document.getElementById('adminControlDrawer').classList.toggle('closed');
-        }
-
-        function toggleAdminEditMode() {
-            isAdminEditMode = !isAdminEditMode;
-            const btn = document.getElementById('toggleEditModeBtn');
-            if (isAdminEditMode) {
-                document.body.classList.add('admin-edit-active');
-                btn.textContent = 'Выключить';
-                btn.className = 'px-3.5 py-2 rounded-xl volumetric-btn-primary font-bold text-[11px] shrink-0';
-                setEditableAttributes(true);
-                renderStaff();
-                showToast('Режим правки текста и фото включен');
-            } else {
-                document.body.classList.remove('admin-edit-active');
-                btn.textContent = 'Включить';
-                btn.className = 'px-3.5 py-2 rounded-xl volumetric-btn font-bold text-[11px] shrink-0';
-                setEditableAttributes(false);
-                renderStaff();
-                showToast('Режим правки выключен');
-            }
-        }
-
-        function updateCurrentSlideField(field, value) {
-            if (albumSlides[currentSlideIndex]) {
-                albumSlides[currentSlideIndex][field] = value.trim();
-            }
-        }
-
-        function saveAllAdminChanges(silent = false) {
-            const texts = {};
-            document.querySelectorAll('[data-editable]').forEach(el => {
-                const key = el.getAttribute('data-editable');
-                if (key && !key.startsWith('activeSlide')) {
-                    texts[key] = el.innerHTML;
-                }
-            });
-
-            const ownerImg = document.getElementById('ownerPhotoImg');
-            const buildingImg = document.getElementById('buildingPhotoImg');
-
-            const payload = {
-                texts: texts,
-                ownerPhoto: !ownerImg.classList.contains('hidden') ? ownerImg.src : '',
-                buildingPhoto: !buildingImg.classList.contains('hidden') ? buildingImg.src : '',
-                slides: albumSlides.map(s => ({
-                    title: s.title,
-                    date: s.date,
-                    desc: s.desc,
-                    imageUrl: s.imageUrl || null
-                })),
-                staff: staffMembers
-            };
+            submitBtn.disabled = true;
 
             try {
-                localStorage.setItem(CMS_CONTENT_KEY, JSON.stringify(payload));
-                if (!silent) showToast('Все изменения успешно сохранены!');
-            } catch (err) {
-                showToast('Память браузера заполнена: выберите фото меньшего размера');
+                if (authMode === 'register') {
+                    if (password.length < 3) {
+                        showAuthError('Пароль должен содержать минимум 3 символа.');
+                        return;
+                    }
+
+                    // Проверяем существование пользователя в Supabase
+                    if (supabaseClient) {
+                        const { data: existingCloudUser, error: checkErr } = await supabaseClient
+                            .from('heaven_users')
+                            .select('username')
+                            .eq('username', usernameKey)
+                            .maybeSingle();
+
+                        if (!checkErr && existingCloudUser) {
+                            showAuthError('Этот никнейм уже зарегистрирован в базе. Переключитесь на вкладку «Вход».');
+                            return;
+                        }
+                    }
+
+                    if (db[usernameKey]) {
+                        showAuthError('Этот никнейм уже зарегистрирован. Переключитесь на вкладку «Вход».');
+                        return;
+                    }
+
+                    const role = usernameKey === 'queeden' ? 'admin' : 'member';
+
+                    // Сохраняем нового пользователя в Supabase
+                    if (supabaseClient) {
+                        const { error: insertErr } = await supabaseClient
+                            .from('heaven_users')
+                            .insert({
+                                username: usernameKey,
+                                display_name: rawUser,
+                                password: password,
+                                role: role
+                            });
+                        if (insertErr) {
+                            console.warn('Supabase register warning:', insertErr.message);
+                        }
+                    }
+
+                    // Дублируем в localStorage
+                    db[usernameKey] = {
+                        displayName: rawUser,
+                        password: password,
+                        role: role
+                    };
+                    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(db));
+                    completeLogin(rawUser, role);
+                } else {
+                    // Вход: сначала проверяем в Supabase
+                    let cloudAccount = null;
+                    if (supabaseClient) {
+                        const { data, error } = await supabaseClient
+                            .from('heaven_users')
+                            .select('*')
+                            .eq('username', usernameKey)
+                            .maybeSingle();
+                        if (!error && data) {
+                            cloudAccount = data;
+                        }
+                    }
+
+                    if (cloudAccount) {
+                        if (cloudAccount.password !== password) {
+                            showAuthError('Неверный пароль доступа.');
+                            return;
+                        }
+                        const role = usernameKey === 'queeden' ? 'admin' : (cloudAccount.role || 'member');
+                        db[usernameKey] = {
+                            displayName: cloudAccount.display_name || rawUser,
+                            password: cloudAccount.password,
+                            role: role
+                        };
+                        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(db));
+                        completeLogin(cloudAccount.display_name || rawUser, role);
+                        return;
+                    }
+
+                    // Резервная проверка в локальном хранилище
+                    const account = db[usernameKey];
+                    if (!account) {
+                        if (usernameKey === 'queeden' && password === 'admin123') {
+                            completeLogin('queeden', 'admin');
+                            return;
+                        }
+                        showAuthError('Пользователь не найден. Зарегистрируйте аккаунт во вкладке «Регистрация».');
+                        return;
+                    }
+                    if (account.password !== password) {
+                        showAuthError('Неверный пароль доступа.');
+                        return;
+                    }
+                    const role = usernameKey === 'queeden' ? 'admin' : (account.role || 'member');
+                    completeLogin(account.displayName || rawUser, role);
+                }
+            } finally {
+                submitBtn.disabled = false;
             }
         }
-        async function previewNewSlideFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            document.getElementById('newSlideFileName').textContent = file.name;
-            pendingSlideImage = await compressImageFile(file, 960, 0.82);
-        }
-
-        function replaceCurrentSlideImage(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                albumSlides[currentSlideIndex].imageUrl = e.target.result;
-                renderSlide();
-                showToast('Фотография текущего слайда заменена');
-            };
-            reader.readAsDataURL(file);
-        }
-        async function deleteCurrentSlide() {
-            if (albumSlides.length <= 1) {
-                showToast('В альбоме должен оставаться хотя бы 1 слайд');
-                return;
-            }
-            albumSlides.splice(currentSlideIndex, 1);
-            currentSlideIndex = Math.max(0, currentSlideIndex - 1);
-            renderSlide();
-            await saveAllAdminChanges(true);
-            showToast('Кадр удален и изменения сохранены');
-        }
-
-        function toggleAddStaffModal() {
-            document.getElementById('addStaffForm').classList.toggle('hidden');
-        }
-
-        async function saveNewStaff() {
-            const name = document.getElementById('newStaffName').value.trim();
-            const role = document.getElementById('newStaffRole').value.trim();
-            const status = document.getElementById('newStaffStatus').value.trim() || 'Персонал';
-            const desc = document.getElementById('newStaffDesc').value.trim();
-
-            if (!name) {
-                showToast('Укажите имя сотрудника');
-                return;
-            }
-
-            staffMembers.push({
-                id: 'staff-' + Date.now(),
-                name: name,
-                role: role || 'Сотрудник похоронного бюро «Heaven»',
-                passport: 'RM-00' + (staffMembers.length + 10) + '-77',
-                status: status,
-                desc: desc || 'Сотрудник агентства при исполнении служебных обязанностей.',
-                hairColor: '#181b20'
-            });
-
-            document.getElementById('newStaffName').value = '';
-            document.getElementById('newStaffRole').value = '';
-            document.getElementById('newStaffStatus').value = '';
-            document.getElementById('newStaffDesc').value = '';
-            document.getElementById('addStaffForm').classList.add('hidden');
-
-            renderStaff();
-            await saveAllAdminChanges(true);
-            showToast('Новое личное дело сохранено в «Персонал»');
-        }
-
-        async function deleteStaffMember(id) {
-            const idx = staffMembers.findIndex(m => m.id === id);
-            if (idx !== -1) {
-                staffMembers.splice(idx, 1);
-                renderStaff();
-                await saveAllAdminChanges(true);
-                showToast('Личное дело удалено и сохранено');
-            }
-        }
-
-        function updateStaffField(id, field, value) {
-            const member = staffMembers.find(m => m.id === id);
-            if (member) {
-                member[field] = value.trim();
-                saveAllAdminChanges(true);
-            }
-        }
-
+<!-- ... existing code ... -->
         async function saveAllAdminChanges(silent = false) {
             const texts = {};
             document.querySelectorAll('[data-editable]').forEach(el => {
@@ -2120,367 +391,44 @@
 
             try {
                 await writeCMSPayload(payload);
-                if (!silent) showToast('Все изменения реально сохранены в хранилище!');
+                if (!silent) {
+                    showToast(supabaseOnline
+                        ? 'Изменения сохранены в облако Supabase!'
+                        : 'Сохранено локально (проверьте таблицы в Supabase)');
+                }
             } catch (err) {
                 showToast('Не удалось сохранить изменения');
             }
         }
-
-        async function loadSavedCMSContent() {
-            try {
-                const data = await readCMSPayload();
-                if (!data) return;
-
-                if (data.texts) {
-                    Object.keys(data.texts).forEach(key => {
-                        const el = document.querySelector(`[data-editable="${key}"]`);
-                        if (el) el.innerHTML = data.texts[key];
-                    });
-                }
-
-                if (data.ownerPhoto) {
-                    const img = document.getElementById('ownerPhotoImg');
-                    img.src = data.ownerPhoto;
-                    img.classList.remove('hidden');
-                    document.getElementById('ownerPhotoPlaceholder').classList.add('hidden');
-                }
-
-                if (data.buildingPhoto) {
-                    const img = document.getElementById('buildingPhotoImg');
-                    img.src = data.buildingPhoto;
-                    img.classList.remove('hidden');
-                    document.getElementById('buildingPhotoPlaceholder').classList.add('hidden');
-                }
-
-                if (Array.isArray(data.slides) && data.slides.length > 0) {
-                    const defaultSvg = albumSlides[0].svg;
-                    albumSlides.length = 0;
-                    data.slides.forEach((s) => {
-                        albumSlides.push({
-                            title: s.title,
-                            date: s.date,
-                            desc: s.desc,
-                            imageUrl: s.imageUrl,
-                            svg: defaultSvg
-                        });
-                    });
-                }
-
-                if (Array.isArray(data.staff) && data.staff.length > 0) {
-                    staffMembers.length = 0;
-                    data.staff.forEach(m => staffMembers.push(m));
-                }
-            } catch (e) {
-                console.warn('Не удалось загрузить сохраненные данные CMS', e);
-            }
-        }
-
-        async function resetAdminContent() {
-            await clearCMSPayload();
-            showToast('Контент сброшен. Перезагрузка...');
-            setTimeout(() => location.reload(), 800);
-        }
-
-        // ---------------------------------------------------------
-        // 5. СЛАЙДЕР ("АЛЬБОМ")
-        // ---------------------------------------------------------
-        const albumSlides = [
-            {
-                title: 'Прибытие кортежа на черных бумерах',
-                date: 'Архив №01 • Срок Rpjitel',
-                desc: 'Вечерний выезд старшего состава похоронного бюро «Heaven». Три тонированных черных седана BMW E38 выстроились у главного входа резиденции перед закрытой встречей с партнерами.',
-                svg: `
-                    <svg class="w-full h-full object-cover" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
-                        <rect width="800" height="450" fill="#9aa3b2"/>
-                        <rect width="800" height="290" fill="#d1d6df"/>
-                        <rect x="80" y="40" width="45" height="250" fill="#b4bcc8"/>
-                        <rect x="240" y="40" width="45" height="250" fill="#b4bcc8"/>
-                        <rect x="515" y="40" width="45" height="250" fill="#b4bcc8"/>
-                        <rect x="675" y="40" width="45" height="250" fill="#b4bcc8"/>
-                        <rect x="0" y="290" width="800" height="160" fill="#6b7280"/>
-                        <g transform="translate(150, 215) scale(1.75)">
-                            <ellipse cx="140" cy="56" rx="140" ry="9" fill="#090a0d" opacity="0.5"/>
-                            <path d="M12 36 L25 22 L72 18 L112 4 L198 4 L236 20 L262 24 L265 44 L10 44 Z" fill="#14171d"/>
-                            <path d="M78 18 L114 7 L154 7 L154 19 Z" fill="#2c323d"/>
-                            <path d="M160 7 L195 7 L226 19 L160 19 Z" fill="#2c323d"/>
-                            <line x1="25" y1="26" x2="255" y2="26" stroke="#ffffff" stroke-width="1"/>
-                            <rect x="14" y="25" width="14" height="5" rx="1" fill="#ffffff"/>
-                            <circle cx="58" cy="44" r="15" fill="#09090b" stroke="#6b7280" stroke-width="2"/>
-                            <circle cx="58" cy="44" r="8" fill="#e5e7eb"/>
-                            <circle cx="215" cy="44" r="15" fill="#09090b" stroke="#6b7280" stroke-width="2"/>
-                            <circle cx="215" cy="44" r="8" fill="#e5e7eb"/>
-                        </g>
-                    </svg>
-                `
-            },
-            {
-                title: 'Передача дипломатов в закрытом зале',
-                date: 'Архив №02 • Срок Rpjitel',
-                desc: 'Финансовый отчет и распределение кассы предприятия. В кожаных дипломатах — наличные средства, оформленные по документам как оплата за элитные ритуальные услуги.',
-                svg: `
-                    <svg class="w-full h-full object-cover" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
-                        <rect width="800" height="450" fill="#cbd2dc"/>
-                        <polygon points="100,260 700,260 760,450 40,450" fill="#9aa3b2" stroke="#6b7280" stroke-width="2"/>
-                        <g transform="translate(270, 165)">
-                            <rect x="0" y="30" width="260" height="155" rx="14" fill="#181b20" stroke="#ffffff" stroke-width="1.5"/>
-                            <path d="M90 30 V12 A12 12 0 0 1 102 0 H158 A12 12 0 0 1 170 12 V30" fill="none" stroke="#181b20" stroke-width="10"/>
-                            <line x1="0" y1="85" x2="260" y2="85" stroke="#4b5563" stroke-width="2"/>
-                            <rect x="55" y="75" width="24" height="20" rx="3" fill="#ffffff" stroke="#4b5563"/>
-                            <rect x="181" y="75" width="24" height="20" rx="3" fill="#ffffff" stroke="#4b5563"/>
-                        </g>
-                        <g transform="translate(150, 295)">
-                            <rect x="0" y="10" width="95" height="42" rx="4" fill="#ffffff" stroke="#4b5563" stroke-width="1.5"/>
-                            <rect x="38" y="10" width="18" height="42" fill="#9ca3af"/>
-                            <rect x="12" y="0" width="95" height="42" rx="4" fill="#f8fafc" stroke="#4b5563" stroke-width="1.5"/>
-                            <rect x="50" y="0" width="18" height="42" fill="#6b7280"/>
-                        </g>
-                    </svg>
-                `
-            },
-            {
-                title: 'Совещание в кабинете Джэрри Кобблпота',
-                date: 'Архив №03 • Срок Rpjitel',
-                desc: 'Старший состав в строгих черных плащах и кожаных перчатках обсуждает контроль над районами и безопасность логистики бюро «Heaven».',
-                svg: `
-                    <svg class="w-full h-full object-cover" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice">
-                        <rect width="800" height="450" fill="#d8dde6"/>
-                        <rect x="180" y="40" width="440" height="250" fill="#b4bcc8" stroke="#6b7280" stroke-width="3"/>
-                        <line x1="400" y1="40" x2="400" y2="290" stroke="#6b7280" stroke-width="3"/>
-                        <line x1="180" y1="165" x2="620" y2="165" stroke="#6b7280" stroke-width="3"/>
-                        <g fill="#181b20">
-                            <circle cx="290" cy="210" r="24"/>
-                            <path d="M245 360 C248 265, 332 265, 335 360 Z"/>
-                            <circle cx="400" cy="195" r="26"/>
-                            <path d="M350 360 C354 255, 446 255, 450 360 Z"/>
-                            <circle cx="510" cy="210" r="24"/>
-                            <path d="M465 360 C468 265, 552 265, 555 360 Z"/>
-                        </g>
-                    </svg>
-                `
-            }
-        ];
-
-        let currentSlideIndex = 0;
-        let pendingSlideImage = null;
-
-        function renderSlide() {
-            const slide = albumSlides[currentSlideIndex];
-            const visualContainer = document.getElementById('slideVisualContainer');
-            const titleEl = document.getElementById('slideTitle');
-            const descEl = document.getElementById('slideDesc');
-            const dateEl = document.getElementById('slideDateBadge');
-            const counterEl = document.getElementById('slideCounter');
-            const dotsEl = document.getElementById('slideDots');
-
-            visualContainer.classList.remove('slide-anim');
-            void visualContainer.offsetWidth;
-            visualContainer.classList.add('slide-anim');
-
-            if (slide.imageUrl) {
-                visualContainer.innerHTML = `<img src="${slide.imageUrl}" alt="${slide.title}" class="w-full h-full object-cover">`;
-            } else {
-                visualContainer.innerHTML = slide.svg;
-            }
-
-            titleEl.textContent = slide.title;
-            descEl.textContent = slide.desc;
-            dateEl.textContent = slide.date;
-
-            const currentNum = String(currentSlideIndex + 1).padStart(2, '0');
-            const totalNum = String(albumSlides.length).padStart(2, '0');
-            counterEl.textContent = `${currentNum} / ${totalNum}`;
-
-            dotsEl.innerHTML = albumSlides.map((_, idx) => `
-                <button onclick="goToSlide(${idx})" aria-label="Слайд ${idx + 1}" class="h-2.5 rounded-full transition-all ${idx === currentSlideIndex ? 'w-8 volumetric-btn-primary' : 'w-2.5 volumetric-well'}"></button>
-            `).join('');
-        }
-
-        function nextSlide() {
-            currentSlideIndex = (currentSlideIndex + 1) % albumSlides.length;
-            renderSlide();
-        }
-
-        function prevSlide() {
-            currentSlideIndex = (currentSlideIndex - 1 + albumSlides.length) % albumSlides.length;
-            renderSlide();
-        }
-
-        function goToSlide(index) {
-            currentSlideIndex = index;
-            renderSlide();
-        }
-
-        function toggleAddSlideModal() {
-            document.getElementById('addSlideForm').classList.toggle('hidden');
-        }
-
-        function previewNewSlideFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            document.getElementById('newSlideFileName').textContent = file.name;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                pendingSlideImage = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function saveNewSlide() {
-            const title = document.getElementById('newSlideTitle').value.trim();
-            const desc = document.getElementById('newSlideDesc').value.trim();
-            if (!title) {
-                showToast('Введите название события для слайда');
-                return;
-            }
-
-            albumSlides.push({
-                title: title,
-                date: `Архив №0${albumSlides.length + 1} • Добавлено вручную`,
-                desc: desc || 'Памятный снимок со срока Лидера Джэрри Кобблпота (Rpjitel).',
-                imageUrl: pendingSlideImage,
-                svg: albumSlides[0].svg
-            });
-
-            document.getElementById('newSlideTitle').value = '';
-            document.getElementById('newSlideDesc').value = '';
-            document.getElementById('newSlideFileName').textContent = 'Выбрать фото...';
-            pendingSlideImage = null;
-            document.getElementById('addSlideForm').classList.add('hidden');
-
-            currentSlideIndex = albumSlides.length - 1;
-            renderSlide();
-            saveAllAdminChanges(true);
-            showToast('Новый снимок добавлен в альбом');
-        }
-
-        document.addEventListener('keydown', (e) => {
-            const albumView = document.getElementById('view-album');
-            if (albumView && albumView.classList.contains('active')) {
-                if (e.key === 'ArrowRight') nextSlide();
-                if (e.key === 'ArrowLeft') prevSlide();
-            }
-        });
-
-        // ---------------------------------------------------------
-        // 5. ПЕРСОНАЛ ("ПЕРСОНАЛ" / ОБЪЕМНЫЕ ЛИЧНЫЕ ДЕЛА С ПАСПОРТОМ)
-        // ---------------------------------------------------------
-        const staffMembers = [
-            {
-                id: 'staff-1',
-                name: 'Джэрри Кобблпот (Rpjitel)',
-                role: 'Директор похоронного бюро / Глава организации',
-                passport: 'RM-0001-77',
-                status: 'Владелец',
-                desc: 'Основатель и единоличный руководитель бюро «Heaven». Предпочитает строгие кашемировые пальто, черные кожаные перчатки и личный бронированный черный бумер. Решает ключевые вопросы бизнеса и дипломатии.',
-                hairColor: '#181b20'
-            },
-            {
-                id: 'staff-2',
-                name: 'Виктор Морозов',
-                role: 'Заместитель директора по общим вопросам',
-                passport: 'RM-0002-77',
-                status: 'Старший состав',
-                desc: 'Правая рука Джэрри Кобблпота. Отвечает за распределение дипломатов с финансовой отчетностью, координацию старшего состава и чистоту всех официальных контрактов агентства.',
-                hairColor: '#2d333f'
-            },
-            {
-                id: 'staff-3',
-                name: 'Алексей Соколов',
-                role: 'Начальник транспортного отдела и кортежа',
-                passport: 'RM-0014-77',
-                status: 'Старший состав',
-                desc: 'Курирует автопарк бюро «Heaven», включая колонну черных седанов BMW E38 и спецавтомобили. Лично следит за маршрутами сопровождения VIP-грузов и безопасностью передвижения.',
-                hairColor: '#111318'
-            },
-            {
-                id: 'staff-4',
-                name: 'Дмитрий Волков',
-                role: 'Руководитель службы внутренней безопасности',
-                passport: 'RM-0021-77',
-                status: 'Охрана HQ',
-                desc: 'Обеспечивает порядок на территории резиденции и крематория. Всегда при исполнении в длинном темном плаще, с вороненым ТТ в кобуре и безупречной выдержкой.',
-                hairColor: '#4b5563'
-            },
-            {
-                id: 'staff-5',
-                name: 'Николай Белов',
-                role: 'Старший распорядитель церемоний',
-                passport: 'RM-0038-77',
-                status: 'Персонал',
-                desc: 'Главный специалист по легальному фасаду агентства. Организует траурные мероприятия, работает с документацией и поддерживает безупречную репутацию «Heaven» перед властями.',
-                hairColor: '#6b7280'
-            }
-        ];
-
-        function renderStaff() {
-            const container = document.getElementById('staffScrollList');
-            const editAttr = isAdminEditMode ? 'contenteditable="true"' : '';
-            container.innerHTML = staffMembers.map(member => `
-                <article class="volumetric-card tilt-container rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5 relative overflow-hidden">
-                    <div class="tilt-glare"></div>
-                    
-                    <!-- Объемная паспортная ниша 3x4 -->
-                    <div class="relative w-28 h-36 rounded-2xl volumetric-well shrink-0 overflow-hidden group z-10">
-                        <img id="img-${member.id}" src="${member.photoUrl || ''}" alt="${member.name}" class="w-full h-full object-cover ${member.photoUrl ? '' : 'hidden'}">
-                        
-                        <div id="ph-${member.id}" class="w-full h-full flex flex-col items-center justify-center relative ${member.photoUrl ? 'hidden' : ''}">
-                            <svg class="w-24 h-28 drop-shadow" viewBox="0 0 120 140" fill="none">
-                                <path d="M15 138 C18 106, 40 96, 60 96 C80 96, 102 106, 105 138 Z" fill="#181b20"/>
-                                <polygon points="60,96 48,122 60,130 72,122" fill="#ffffff"/>
-                                <polygon points="60,99 57,124 60,129 63,124" fill="#111318"/>
-                                <ellipse cx="60" cy="60" rx="19" ry="23" fill="#e5e7eb" stroke="#374151" stroke-width="1.5"/>
-                                <path d="M41 55 C41 36, 79 36, 79 55 C76 44, 44 44, 41 55 Z" fill="${member.hairColor}"/>
-                                <circle cx="52" cy="60" r="1.6" fill="#181b20"/>
-                                <circle cx="68" cy="60" r="1.6" fill="#181b20"/>
-                                <path d="M54 72 Q60 74 66 72" stroke="#374151" stroke-width="1.4" stroke-linecap="round"/>
-                            </svg>
-                            <div class="passport-stamp absolute bottom-1.5 right-1 px-1.5 py-0.5 text-[7px] font-bold uppercase leading-none">
-                                УФМС • RPM
-                            </div>
-                        </div>
-
-                        <label title="Заменить фото из паспорта" class="admin-photo-trigger absolute inset-0 bg-black/70 flex-col items-center justify-center text-white text-[10px] font-semibold cursor-pointer text-center p-1 z-20">
-                            <svg class="w-4 h-4 mb-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4"/>
-                            </svg>
-                            <span>Заменить фото</span>
-                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'img-${member.id}', 'ph-${member.id}', 'Паспортное фото обновлено')">
-                        </label>
-                    </div>
-
-                    <!-- Информация из паспорта и досье -->
-                    <div class="flex-1 min-w-0 z-10">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                            <div class="flex items-center gap-2.5">
-                                <h3 data-editable="staff-name-${member.id}" ${editAttr} oninput="updateStaffField('${member.id}', 'name', this.innerText)" class="font-serif text-xl font-bold" style="color: var(--text-primary);">${member.name}</h3>
-                                <span data-editable="staff-status-${member.id}" ${editAttr} oninput="updateStaffField('${member.id}', 'status', this.innerText)" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold volumetric-btn">${member.status}</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-mono" style="color: var(--text-muted);">ПАСПОРТ № ${member.passport}</span>
-                                <button onclick="deleteStaffMember('${member.id}')" class="admin-photo-trigger px-2 py-1 rounded-lg volumetric-btn text-[10px] font-bold" title="Удалить сотрудника">✕</button>
-                            </div>
-                        </div>
-
-                        <div data-editable="staff-role-${member.id}" ${editAttr} oninput="updateStaffField('${member.id}', 'role', this.innerText)" class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
-                            ${member.role}
-                        </div>
-
-                        <p data-editable="staff-desc-${member.id}" ${editAttr} oninput="updateStaffField('${member.id}', 'desc', this.innerText)" class="text-sm leading-relaxed" style="color: var(--text-secondary);">
-                            ${member.desc}
-                        </p>
-                    </div>
-                </article>
-            `).join('');
-            init3DTilt();
-        }
-
-        // Инициализация при загрузке
+<!-- ... existing code ... -->
+        // Инициализация при загрузке и подписка на Realtime-обновления Supabase
         window.onload = async function() {
             getUsersDB();
             await loadSavedCMSContent();
             renderSlide();
             renderStaff();
             init3DTilt();
+
+            const statusEl = document.getElementById('supabaseAuthStatus');
+            if (statusEl) {
+                statusEl.textContent = supabaseOnline
+                    ? 'База данных подключена к Supabase Cloud'
+                    : 'Подключение к Supabase (проверьте наличие таблиц SQL)';
+            }
+
+            // Подписка на изменения в реальном времени из Supabase
+            if (supabaseClient) {
+                try {
+                    supabaseClient
+                        .channel('heaven-cms-sync')
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'heaven_cms', filter: 'id=eq.main' }, async () => {
+                            await loadSavedCMSContent();
+                            renderSlide();
+                            renderStaff();
+                        })
+                        .subscribe();
+                } catch (e) {}
+            }
 
             // Автосохранение при потере фокуса с редактируемых текстовых полей
             document.addEventListener('focusout', (e) => {
@@ -2502,3 +450,4 @@
     </script>
 </body>
 </html>
+```
