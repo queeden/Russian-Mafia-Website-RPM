@@ -841,8 +841,9 @@
                 </button>
             </form>
 
-            <div class="mt-6 pt-4 text-center text-[11px] space-y-1" style="border-top: 1px solid var(--dark-border); color: var(--text-muted);">
-                <div id="supabaseAuthStatus">Синхронизация с облаком Supabase активна</div>
+            <div class="mt-6 pt-4 text-center text-[11px] space-y-2" style="border-top: 1px solid var(--dark-border); color: var(--text-muted);">
+                <div id="supabaseAuthStatus">Подключение к Supabase Cloud...</div>
+                <button type="button" onclick="copySupabaseSQLSetup()" class="underline hover:opacity-80">Скопировать SQL для создания таблиц в Supabase</button>
             </div>
         </div>
     </div>
@@ -896,6 +897,9 @@
                         </svg>
                         <span>Сохранить в Supabase</span>
                     </button>
+                    <button onclick="syncFromCloudNow()" class="w-full py-2 px-4 rounded-xl volumetric-btn font-semibold text-[11px]" style="color: var(--text-primary);">
+                        Загрузить свежие данные из Supabase
+                    </button>
                     <button onclick="copySupabaseSQLSetup()" class="w-full py-2 px-4 rounded-xl volumetric-btn font-semibold text-[11px]" style="color: var(--text-primary);">
                         Скопировать SQL для таблиц Supabase
                     </button>
@@ -928,7 +932,6 @@
          ========================================================= -->
     <main class="w-full max-w-6xl gui-main-shell rounded-[28px] overflow-hidden z-10 mt-16 sm:mt-8">
         
-        <!-- Верхняя объемная шапка GUI-окна -->
         <header class="gui-header-bar px-6 sm:px-10 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-center gap-4 pl-10 sm:pl-12">
                 <div class="w-12 h-12 rounded-2xl volumetric-btn-primary flex items-center justify-center shrink-0">
@@ -977,7 +980,6 @@
         <section id="view-home" class="gui-view active p-6 sm:p-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
                 
-                <!-- 3D-карточка владельца: Джэрри Кобблпот (Rpjitel) -->
                 <div class="lg:col-span-5 volumetric-card tilt-container rounded-2xl p-5 flex flex-col justify-between stagger-1">
                     <div class="tilt-glare"></div>
                     <div>
@@ -1041,9 +1043,7 @@
                     </div>
                 </div>
 
-                <!-- Правая колонка: Объемное фото здания + Описание -->
                 <div class="lg:col-span-7 flex flex-col justify-between gap-6 stagger-2">
-                    
                     <div class="volumetric-card tilt-container rounded-2xl p-5">
                         <div class="tilt-glare"></div>
                         <div class="flex items-center justify-between mb-3.5">
@@ -1147,7 +1147,6 @@
                 </div>
             </div>
 
-            <!-- Нижняя 3D-витрина мафийских атрибутов -->
             <div class="mt-8 pt-6 stagger-3" style="border-top: 1px solid var(--dark-border);">
                 <div class="flex items-center justify-between mb-4">
                     <span class="text-xs font-bold uppercase tracking-[0.18em]" style="color: var(--text-muted);">3D-витрина атрибутов и экипировки «Heaven»</span>
@@ -1406,7 +1405,6 @@
             <div id="staffScrollList" class="max-h-[540px] overflow-y-auto pr-2 space-y-4 stagger-2"></div>
         </section>
 
-        <!-- Нижний объемный колонтитул GUI-панели -->
         <footer class="gui-header-bar px-6 sm:px-10 py-3.5 flex flex-col sm:flex-row items-center justify-between text-xs gap-2" style="color: var(--text-muted);">
             <div>RPM • Похоронное бюро «Heaven» — Все права защищены</div>
             <div class="flex items-center gap-4">
@@ -1468,6 +1466,14 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
                 showToast('Откройте консоль (F12), чтобы скопировать SQL');
                 console.log(SUPABASE_SETUP_SQL);
             });
+        }
+
+        function updateSupabaseStatusUI() {
+            const statusEl = document.getElementById('supabaseAuthStatus');
+            if (!statusEl) return;
+            statusEl.textContent = supabaseOnline
+                ? 'База данных подключена к Supabase Cloud'
+                : 'Подключение к Supabase (проверьте наличие таблиц SQL)';
         }
 
         // ---------------------------------------------------------
@@ -1662,6 +1668,7 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
         }
 
         async function writeCMSPayload(payload) {
+            let cloudSaved = false;
             if (supabaseClient) {
                 try {
                     const { error } = await supabaseClient
@@ -1672,6 +1679,7 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
                         );
                     if (!error) {
                         supabaseOnline = true;
+                        cloudSaved = true;
                     } else {
                         console.warn('Supabase CMS upsert error:', error.message);
                     }
@@ -1679,6 +1687,7 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
                     console.warn('Supabase CMS network error:', err);
                 }
             }
+            updateSupabaseStatusUI();
 
             try {
                 localStorage.setItem(CMS_CONTENT_KEY, JSON.stringify(payload));
@@ -1686,17 +1695,20 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
 
             try {
                 const db = await openCMSDatabase();
-                if (!db) return;
-                await new Promise((resolve, reject) => {
-                    const tx = db.transaction(IDB_STORE, 'readwrite');
-                    const store = tx.objectStore(IDB_STORE);
-                    store.put(payload, 'main_cms_state');
-                    tx.oncomplete = () => resolve();
-                    tx.onerror = () => reject(tx.error);
-                });
+                if (db) {
+                    await new Promise((resolve, reject) => {
+                        const tx = db.transaction(IDB_STORE, 'readwrite');
+                        const store = tx.objectStore(IDB_STORE);
+                        store.put(payload, 'main_cms_state');
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                }
             } catch (e) {
                 console.warn('Ошибка записи в IndexedDB', e);
             }
+
+            return cloudSaved;
         }
 
         async function readCMSPayload() {
@@ -1710,7 +1722,11 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
 
                     if (!error) {
                         supabaseOnline = true;
+                        updateSupabaseStatusUI();
                         if (data && data.payload) {
+                            try {
+                                localStorage.setItem(CMS_CONTENT_KEY, JSON.stringify(data.payload));
+                            } catch (e) {}
                             return data.payload;
                         }
                     } else {
@@ -1720,6 +1736,8 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
                     console.warn('Supabase CMS fetch error:', err);
                 }
             }
+
+            updateSupabaseStatusUI();
 
             try {
                 const db = await openCMSDatabase();
@@ -1850,8 +1868,13 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
                             .eq('username', usernameKey)
                             .maybeSingle();
 
+                        if (!checkErr) {
+                            supabaseOnline = true;
+                            updateSupabaseStatusUI();
+                        }
+
                         if (!checkErr && existingCloudUser) {
-                            showAuthError('Этот никнейм уже зарегистрирован в базе. Переключитесь на вкладку «Вход».');
+                            showAuthError('Этот никнейм уже зарегистрирован в Supabase. Переключитесь на вкладку «Вход».');
                             return;
                         }
                     }
@@ -1873,8 +1896,12 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
                                 role: role
                             });
                         if (insertErr) {
-                            console.warn('Supabase register warning:', insertErr.message);
+                            console.warn('Supabase register error:', insertErr.message);
+                            showAuthError('Ошибка записи в Supabase: ' + insertErr.message);
+                            return;
                         }
+                        supabaseOnline = true;
+                        updateSupabaseStatusUI();
                     }
 
                     db[usernameKey] = {
@@ -1892,8 +1919,12 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
                             .select('*')
                             .eq('username', usernameKey)
                             .maybeSingle();
-                        if (!error && data) {
-                            cloudAccount = data;
+                        if (!error) {
+                            supabaseOnline = true;
+                            updateSupabaseStatusUI();
+                            if (data) cloudAccount = data;
+                        } else {
+                            console.warn('Supabase login error:', error.message);
                         }
                     }
 
@@ -1916,6 +1947,14 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
                     const account = db[usernameKey];
                     if (!account) {
                         if (usernameKey === 'queeden' && password === 'admin123') {
+                            if (supabaseClient) {
+                                await supabaseClient.from('heaven_users').upsert({
+                                    username: 'queeden',
+                                    display_name: 'queeden',
+                                    password: password,
+                                    role: 'admin'
+                                }, { onConflict: 'username' });
+                            }
                             completeLogin('queeden', 'admin');
                             return;
                         }
@@ -2147,14 +2186,61 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
             };
 
             try {
-                await writeCMSPayload(payload);
+                const cloudSaved = await writeCMSPayload(payload);
                 if (!silent) {
-                    showToast(supabaseOnline
+                    showToast(cloudSaved
                         ? 'Изменения сохранены в облако Supabase!'
-                        : 'Сохранено локально (проверьте таблицы в Supabase)');
+                        : 'Сохранено локально (проверьте наличие таблиц в Supabase)');
                 }
             } catch (err) {
                 showToast('Не удалось сохранить изменения');
+            }
+        }
+
+        async function applyCMSPayloadToUI(data) {
+            if (!data) return;
+
+            if (data.texts) {
+                Object.keys(data.texts).forEach(key => {
+                    const el = document.querySelector(`[data-editable="${key}"]`);
+                    if (el && document.activeElement !== el) {
+                        el.innerHTML = data.texts[key];
+                    }
+                });
+            }
+
+            if (data.ownerPhoto) {
+                const img = document.getElementById('ownerPhotoImg');
+                img.src = data.ownerPhoto;
+                img.classList.remove('hidden');
+                document.getElementById('ownerPhotoPlaceholder').classList.add('hidden');
+            }
+
+            if (data.buildingPhoto) {
+                const img = document.getElementById('buildingPhotoImg');
+                img.src = data.buildingPhoto;
+                img.classList.remove('hidden');
+                document.getElementById('buildingPhotoPlaceholder').classList.add('hidden');
+            }
+
+            if (Array.isArray(data.slides) && data.slides.length > 0) {
+                const defaultSvg = albumSlides[0].svg;
+                albumSlides.length = 0;
+                data.slides.forEach((s) => {
+                    albumSlides.push({
+                        title: s.title,
+                        date: s.date,
+                        desc: s.desc,
+                        imageUrl: s.imageUrl,
+                        svg: defaultSvg
+                    });
+                });
+                if (currentSlideIndex >= albumSlides.length) currentSlideIndex = 0;
+            }
+
+            if (Array.isArray(data.staff) && data.staff.length > 0) {
+                staffMembers.length = 0;
+                data.staff.forEach(m => staffMembers.push(m));
             }
         }
 
@@ -2162,49 +2248,17 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
             try {
                 const data = await readCMSPayload();
                 if (!data) return;
-
-                if (data.texts) {
-                    Object.keys(data.texts).forEach(key => {
-                        const el = document.querySelector(`[data-editable="${key}"]`);
-                        if (el) el.innerHTML = data.texts[key];
-                    });
-                }
-
-                if (data.ownerPhoto) {
-                    const img = document.getElementById('ownerPhotoImg');
-                    img.src = data.ownerPhoto;
-                    img.classList.remove('hidden');
-                    document.getElementById('ownerPhotoPlaceholder').classList.add('hidden');
-                }
-
-                if (data.buildingPhoto) {
-                    const img = document.getElementById('buildingPhotoImg');
-                    img.src = data.buildingPhoto;
-                    img.classList.remove('hidden');
-                    document.getElementById('buildingPhotoPlaceholder').classList.add('hidden');
-                }
-
-                if (Array.isArray(data.slides) && data.slides.length > 0) {
-                    const defaultSvg = albumSlides[0].svg;
-                    albumSlides.length = 0;
-                    data.slides.forEach((s) => {
-                        albumSlides.push({
-                            title: s.title,
-                            date: s.date,
-                            desc: s.desc,
-                            imageUrl: s.imageUrl,
-                            svg: defaultSvg
-                        });
-                    });
-                }
-
-                if (Array.isArray(data.staff) && data.staff.length > 0) {
-                    staffMembers.length = 0;
-                    data.staff.forEach(m => staffMembers.push(m));
-                }
+                await applyCMSPayloadToUI(data);
             } catch (e) {
                 console.warn('Не удалось загрузить сохраненные данные CMS', e);
             }
+        }
+
+        async function syncFromCloudNow() {
+            await loadSavedCMSContent();
+            renderSlide();
+            renderStaff();
+            showToast(supabaseOnline ? 'Данные синхронизированы из Supabase' : 'Загружены локальные данные');
         }
 
         async function resetAdminContent() {
@@ -2500,22 +2554,19 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
             renderSlide();
             renderStaff();
             init3DTilt();
-
-            const statusEl = document.getElementById('supabaseAuthStatus');
-            if (statusEl) {
-                statusEl.textContent = supabaseOnline
-                    ? 'База данных подключена к Supabase Cloud'
-                    : 'Подключение к Supabase (проверьте наличие таблиц SQL)';
-            }
+            updateSupabaseStatusUI();
 
             if (supabaseClient) {
                 try {
                     supabaseClient
                         .channel('heaven-cms-sync')
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'heaven_cms', filter: 'id=eq.main' }, async () => {
-                            await loadSavedCMSContent();
-                            renderSlide();
-                            renderStaff();
+                        .on('postgres_changes', { event: '*', schema: 'public', table: 'heaven_cms', filter: 'id=eq.main' }, async (payload) => {
+                            if (payload.new && payload.new.payload) {
+                                await applyCMSPayloadToUI(payload.new.payload);
+                                renderSlide();
+                                renderStaff();
+                                showToast('Обновлено из облака Supabase');
+                            }
                         })
                         .subscribe();
                 } catch (e) {}
@@ -2539,4 +2590,4 @@ create policy "heaven_cms_all" on public.heaven_cms for all using (true) with ch
     </script>
 </body>
 </html>
-```
+```            
